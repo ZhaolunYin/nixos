@@ -107,22 +107,15 @@
                     presence-penalty = 0.0;
                     repeat-penalty = 1.0;
                 };
-                "deepseek-v4.1-flash" = {
-                    hf-repo = "unsloth/DeepSeek-V4.1-Flash-1017-GGUF:UD-IQ1_M";
+                "inkling-2-mini" = {
+                    hf-repo = "unsloth/Inkling-2-Mini-GGUF:UD-Q2_K_XL";
 
-                    moe-cache-mib = 6144;
                     cache-type-k = "q4_0";
                     cache-type-v = "q4_0";
 
-                    load-mode = "mmap";
-                    lazy-mode = "on";
-
                     no-mmproj = true;
 
-                    ctx-size = 0;
-
-                    temperature = 1.0;
-                    top-p = 1.0;
+                    ctx-size = 16384;
                 };
             };
         };
