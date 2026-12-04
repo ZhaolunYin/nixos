@@ -19,6 +19,9 @@
             models-max = 1;
             sleep-idle-seconds = 3600;
             models-preset = (pkgs.formats.ini { }).generate "models-preset.ini" {
+                "*" = {
+                    dedup-cache-models = true;
+                };
                 "Qwen3.8-Flash-Next" = {
                     hf-repo = "unsloth/Qwen3.8-Flash-Next-GGUF:UD-IQ3_XXS";
 
