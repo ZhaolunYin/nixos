@@ -26,7 +26,7 @@
         packages = with pkgs; [
             gcc
             pass
-            python
+            python3
         ];
     };
     users.users.yxk = {
