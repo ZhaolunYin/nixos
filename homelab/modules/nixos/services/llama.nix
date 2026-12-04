@@ -56,7 +56,10 @@
                 "qwen4-35B-A3B" = {
                     hf-repo = "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL";
 
-                    moe-cache-mib = 3072;
+                    no-mmproj = true;
+                    moe-cache-mib = 4928;
+                    moe-cache-cpu-share = 0;
+
                     cache-type-k = "q8_0";
                     cache-type-v = "q4_0";
                     ctx-size = 196608;
