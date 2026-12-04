@@ -130,11 +130,37 @@ in
           # ids match the models-preset names in services/llama.nix
           models = [
             {
-              id = "qwen3.6-35B-A3B";
-              name = "Qwen3.6 35B A3B";
+              id = "Qwen3.8-Flash-Next";
+              name = "Qwen3.8 Flash Next";
               input = [ "text" ];
               reasoning = false;
-              contextWindow = 262144;
+              contextWindow = 131072;
+              cost = {
+                input = 0;
+                output = 0;
+                cacheRead = 0;
+                cacheWrite = 0;
+              };
+            }
+            {
+              id = "qwen3.8-flash-next-uncensored";
+              name = "Qwen3.8 Flash Next uncensored";
+              input = [ "text" ];
+              reasoning = false;
+              contextWindow = 131072;
+              cost = {
+                input = 0;
+                output = 0;
+                cacheRead = 0;
+                cacheWrite = 0;
+              };
+            }
+            {
+              id = "qwen4-35B-A3B";
+              name = "Qwen4 35B A3B";
+              input = [ "text" ];
+              reasoning = false;
+              contextWindow = 196608;
               cost = {
                 input = 0;
                 output = 0;
@@ -155,6 +181,19 @@ in
                 cacheWrite = 0;
               };
             }
+            {
+              id = "qwen3.8-27B";
+              name = "Qwen3.8 27B";
+              input = [ "text" ];
+              reasoning = false;
+              contextWindow = 65536;
+              cost = {
+                input = 0;
+                output = 0;
+                cacheRead = 0;
+                cacheWrite = 0;
+              };
+            }
           ];
         };
       };
@@ -164,9 +203,9 @@ in
           model = {
             primary = "llamacpp/gemma-4-26B-A4B-uncensored";
             fallbacks = [
-              "llamacpp/qwen3.6-35B-A3B"
+              "llamacpp/qwen4-35B-A3B"
               "llamacpp/qwen3.8-flash-next-uncensored"
-              "llamacpp/lfm2.5-24B-A2B-uncensored"
+              "llamacpp/qwen3.8-27B"
             ];
           };
           heartbeat.every = "0m";
