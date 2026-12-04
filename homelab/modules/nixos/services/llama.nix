@@ -53,11 +53,8 @@
                     presence-penalty = 0.0;
                     repeat-penalty = 1.0;
                 };
-                "qwen3.6-35B-A3B" = {
-                    hf-repo = "unsloth/Qwen3.6-35B-A3B-MTP-GGUF:UD-Q4_K_XL";
-
-                    spec-type = "draft-mtp";
-                    spec-draft-n-max = 2;
+                "qwen4-35B-A3B" = {
+                    hf-repo = "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL";
 
                     moe-cache-mib = 3072;
                     cache-type-k = "q8_0";
