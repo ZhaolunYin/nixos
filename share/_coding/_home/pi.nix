@@ -10,6 +10,7 @@
             {
                 "defaultProvider": "llama-cpp",
                 "defaultModel": "Qwen3.8-Flash-Next",
+                "defaultThinkingLevel": "high",
                 "packages": [
                     "npm:pi-llama-cpp",
 
