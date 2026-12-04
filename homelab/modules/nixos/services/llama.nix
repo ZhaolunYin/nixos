@@ -59,7 +59,7 @@
                     moe-cache-mib = 3072;
                     cache-type-k = "q8_0";
                     cache-type-v = "q4_0";
-                    ctx-size = 393216;
+                    ctx-size = 196608;
 
                     temperature = 0.6;
                     top-p = 0.95;
