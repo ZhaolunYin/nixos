@@ -32,7 +32,12 @@
                     cache-type-k = "q8_0";
                     cache-type-v = "q4_0";
                     ctx-size = 196608;
-                    parallel = 2;
+
+                    kv-unified = true;
+                    kv-unified-per-slot = 131072;
+                    cache-ram = 32768;
+
+                    parallel = -1;
 
                     temperature = 1.0;
                     top-p = 0.95;
