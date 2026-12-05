@@ -5,28 +5,19 @@
         ddcutil
         gdb
         hugo
-        kdePackages.kamoso
         llama-cpp-vulkan
-        mousepad
         noto-fonts-cjk-sans
         noto-fonts-color-emoji
         papirus-icon-theme
         pass
-        pavucontrol
         pinentry-curses
         proton-vpn
         pssh
         python3
         otpclient
         supertuxkart
-        tor
-        torsocks
         tor-browser
         wl-clip-persist
-        nwg-look
-        unrar
-        unsloth-desktop
         valgrind
-        zathura
     ];
 }
