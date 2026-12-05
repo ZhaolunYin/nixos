@@ -32,7 +32,7 @@
                     cache-type-k = "q8_0";
                     cache-type-v = "q4_0";
                     ctx-size = 196608;
-                     parallel = 2;
+                    parallel = 2;
 
                     temperature = 1.0;
                     top-p = 0.95;
