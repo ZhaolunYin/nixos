@@ -22,7 +22,26 @@
                 "*" = {
                     dedup-cache-models = true;
                 };
-                "Qwen3.8-Flash-Next" = {
+                "Qwen4-35B-A3B" = {
+                    hf-repo = "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL";
+
+                    no-mmproj = true;
+                    moe-cache-mib = 4928;
+                    moe-cache-cpu-share = 0;
+
+                    cache-type-k = "q8_0";
+                    cache-type-v = "q4_0";
+                    ctx-size = 196608;
+                     parallel = 2;
+
+                    temperature = 1.0;
+                    top-p = 0.95;
+                    top-k = 20;
+                    min-p = 0.0;
+                    presence-penalty = 0.0;
+                    repeat-penalty = 1.0;
+                };
+                "qwen3.8-flash-next" = {
                     hf-repo = "unsloth/Qwen3.8-Flash-Next-GGUF:UD-IQ3_XXS";
 
                     no-mmproj = true;
@@ -37,59 +56,6 @@
                     top-k = 20;
                     min-p = 0.0;
                     presence-penalty = 0.0;
-                    repeat-penalty = 1.0;
-                };
-                "qwen3.8-flash-next-uncensored" = {
-                    hf-repo = "SC117/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF:IQ3_XXS";
-
-                    no-mmproj = true;
-
-                    moe-cache-mib = 3072;
-                    cache-type-k = "q4_0";
-                    cache-type-v = "q4_0";
-                    ctx-size = 131072;
-
-                    temperature = 1.0;
-                    top-p = 0.95;
-                    top-k = 20;
-                    min-p = 0.0;
-                    presence-penalty = 0.0;
-                    repeat-penalty = 1.0;
-                };
-                "qwen4-35B-A3B" = {
-                    hf-repo = "unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL";
-
-                    no-mmproj = true;
-                    moe-cache-mib = 4928;
-                    moe-cache-cpu-share = 0;
-
-                    cache-type-k = "q8_0";
-                    cache-type-v = "q4_0";
-                    ctx-size = 196608;
-
-                    temperature = 0.6;
-                    top-p = 0.95;
-                    top-k = 20;
-                    min-p = 0.0;
-                    presence-penalty = 0.0;
-                    repeat-penalty = 1.0;
-                };
-                "gemma-4-26B-A4B-uncensored" = {
-                    hf-repo = "HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP:Q4_K_M";
-
-                    spec-type = "draft-mtp";
-                    spec-draft-n-max = 2;
-
-                    no-mmproj = true;
-
-                    moe-cache-mib = 3072;
-                    cache-type-k = "q8_0";
-                    cache-type-v = "q8_0";
-                    ctx-size = 65536;
-
-                    temperature = 0.6;
-                    top-p = 0.90;
-                    top-k = 45;
                     repeat-penalty = 1.0;
                 };
                 "qwen3.8-27B" = {
