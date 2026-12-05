@@ -130,7 +130,7 @@ in
           # ids match the models-preset names in services/llama.nix
           models = [
             {
-              id = "Qwen3.8-Flash-Next";
+              id = "qwen3.8-flash-next";
               name = "Qwen3.8 Flash Next";
               input = [ "text" ];
               reasoning = false;
@@ -143,37 +143,11 @@ in
               };
             }
             {
-              id = "qwen3.8-flash-next-uncensored";
-              name = "Qwen3.8 Flash Next uncensored";
-              input = [ "text" ];
-              reasoning = false;
-              contextWindow = 131072;
-              cost = {
-                input = 0;
-                output = 0;
-                cacheRead = 0;
-                cacheWrite = 0;
-              };
-            }
-            {
-              id = "qwen4-35B-A3B";
+              id = "Qwen4-35B-A3B";
               name = "Qwen4 35B A3B";
               input = [ "text" ];
               reasoning = false;
               contextWindow = 196608;
-              cost = {
-                input = 0;
-                output = 0;
-                cacheRead = 0;
-                cacheWrite = 0;
-              };
-            }
-            {
-              id = "gemma-4-26B-A4B-uncensored";
-              name = "gemma 4 26B A4B uncensored";
-              input = [ "text" ];
-              reasoning = false;
-              contextWindow = 65536;
               cost = {
                 input = 0;
                 output = 0;
@@ -201,10 +175,9 @@ in
       agents = {
         defaults = {
           model = {
-            primary = "llamacpp/gemma-4-26B-A4B-uncensored";
+            primary = "llamacpp/Qwen4-35B-A3B";
             fallbacks = [
               "llamacpp/qwen4-35B-A3B"
-              "llamacpp/qwen3.8-flash-next-uncensored"
               "llamacpp/qwen3.8-27B"
             ];
           };
