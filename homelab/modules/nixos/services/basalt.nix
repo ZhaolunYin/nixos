@@ -1,140 +1,212 @@
 
-{
-  pkgs,
-  lib,
-  basalt,
-  ...
-}:
+{ config, lib, pkgs, basalt, ... }:
 
 let
   stateDir = "/var/lib/basalt";
   modelsDir = "${stateDir}/models";
   readyFile = "${modelsDir}/.ready";
 
-  containerService = "podman-basalt";
-  imageBuildService = "basalt-image";
+  # Keep Basalt separate from the existing llama.cpp server.
+  hostPort = 2002;
+  containerPort = 2001;
 
-  # Pin the source through flake.lock.
-  basaltVersion = "0.7.0";
-  sourceHash = builtins.substring 0 12 (
-    builtins.hashString "sha256" "${basalt}"
-  );
-
-  imageTag = "localhost/basalt:${basaltVersion}-${sourceHash}";
-
-  # Model sizes are approximate.
-  # Qwen4: 43 GiB; QFN: 122 GiB.
   packs = [
     {
       repo = "jesdga/Qwen4-35B-A3B-Basalt";
       file = "Qwen4-35B-A3B-NVFP4.basalt";
       alias = "Qwen4-35B-A3B";
       context = 196608;
-      expectedBytes = 46200000000;
-      revision = "main";
     }
     {
       repo = "jesdga/Qwen3.8-Flash-Next-Basalt";
       file = "Qwen3.8-FN-NVFP4-DQ6_K.basalt";
       alias = "qwen3.8-flash-next";
       context = 131072;
-      expectedBytes = 131000000000;
-      revision = "main";
     }
   ];
 
-  serverConfig = builtins.toJSON {
-    version = 2;
+  imageHash = builtins.substring 0 12 (
+    builtins.hashString "sha256" (toString basalt)
+  );
 
-    models = map (p: {
-      inherit (p) alias;
-      model = "/models/${p.file}";
-      gpu = "0";
-      kv = "int8";
-      max-context = p.context;
-      idle-sleep = 3600;
-    }) packs;
+  imageTag = "localhost/basalt:0.7.0-${imageHash}";
 
-    engine = {
-      resident-experts = true;
-    };
+  # Fully qualify the CUDA base image so Docker does not need
+  # Podman's unqualified-image registry resolution.
+  patchedBasalt = pkgs.runCommand "basalt-docker-source" {} ''
+    cp -r ${basalt} "$out"
+    chmod -R u+w "$out"
 
-    server = {
-      host = "0.0.0.0";
-      port = 2002;
-      totals-file = "/data/totals.json";
-    };
-  };
-
-  configFile = pkgs.writeText "basalt_config.json" serverConfig;
-
-  hf = "${pkgs.python3Packages.huggingface-hub}/bin/hf";
-
-  pullModels = pkgs.writeShellScriptBin "basalt-pull-models" ''
-    set -euo pipefail
-
-    mkdir -p ${modelsDir}
-
-    # Require 190 GiB free for the two packs plus download overhead.
-    available=$(${pkgs.coreutils}/bin/df \
-      --output=avail -B1 ${stateDir} | ${pkgs.coreutils}/bin/tail -n1)
-
-    required=$((190 * 1024 * 1024 * 1024))
-
-    if (( available < required )); then
-      echo "Insufficient free space in ${stateDir}"
-      echo "Available: $((available / 1024 / 1024 / 1024)) GiB"
-      echo "Required: 190 GiB"
-      exit 1
-    fi
-
-    # Do not modify files while the inference engine has them open.
-    ${pkgs.systemd}/bin/systemctl stop ${containerService}.service || true
-
-    rm -f ${readyFile}
-
-    ${lib.concatMapStringsSep "\n" (p: ''
-      echo "Downloading ${p.repo}/${p.file}"
-
-      ${hf} download \
-        ${lib.escapeShellArg p.repo} \
-        ${lib.escapeShellArg p.file} \
-        --revision ${lib.escapeShellArg p.revision} \
-        --local-dir ${modelsDir}
-
-      file="${modelsDir}/${p.file}"
-
-      if [ ! -s "$file" ]; then
-        echo "Missing or empty model: $file"
-        exit 1
-      fi
-
-      actual=$(${pkgs.coreutils}/bin/stat -c %s "$file")
-
-      if (( actual != ${toString p.expectedBytes} )); then
-        echo "Unexpected file size for $file"
-        echo "Expected: ${toString p.expectedBytes}"
-        echo "Actual: $actual"
-        exit 1
-      fi
-    '') packs}
-
-    # Publish readiness only after every pack has passed validation.
-    touch ${readyFile}
-
-    echo "All Basalt models are ready."
-
-    ${pkgs.systemd}/bin/systemctl start ${containerService}.service
+    substituteInPlace "$out/Dockerfile" \
+      --replace-fail \
+      'FROM nvidia/cuda:' \
+      'FROM docker.io/nvidia/cuda:'
   '';
+
+  basaltConfig = pkgs.writeText "basalt_config.json" (
+    builtins.toJSON {
+      version = 2;
+
+      models = map (pack: {
+        name = pack.alias;
+        path = "/models/${pack.file}";
+        gpu = "0";
+        kv = "int8";
+        max-context = pack.context;
+      }) packs;
+
+      engine = {
+        resident-experts = true;
+      };
+
+      server = {
+        host = "0.0.0.0";
+        port = containerPort;
+      };
+
+      totals-file = "/data/totals.json";
+    }
+  );
+
+  modelDownloads = lib.concatMapStringsSep "\n" (pack: ''
+    destination="${modelsDir}/${pack.file}"
+
+    if [ ! -s "$destination" ]; then
+      echo "Downloading ${pack.file}"
+
+      ${pkgs.curl}/bin/curl \
+        --fail \
+        --location \
+        --retry 5 \
+        --retry-delay 5 \
+        "https://huggingface.co/${pack.repo}/resolve/main/${pack.file}" \
+        --output "$destination.tmp"
+
+      mv "$destination.tmp" "$destination"
+    else
+      echo "Already downloaded: ${pack.file}"
+    fi
+  '') packs;
 
 in
 {
-  virtualisation.podman.enable = true;
+  # ------------------------------------------------------------
+  # Docker and NVIDIA
+  # ------------------------------------------------------------
+
+  virtualisation.docker = {
+    enable = true;
+    enableOnBoot = true;
+
+    daemon.settings = {
+      features.cdi = true;
+    };
+  };
 
   hardware.nvidia-container-toolkit.enable = true;
 
+  # ------------------------------------------------------------
+  # Directories
+  # ------------------------------------------------------------
+
+  systemd.tmpfiles.rules = [
+    "d ${stateDir} 0755 root root -"
+    "d ${modelsDir} 0755 root root -"
+  ];
+
+  # ------------------------------------------------------------
+  # Download models
+  # ------------------------------------------------------------
+
+  systemd.services.basalt-pull-models = {
+    description = "Download Basalt model files";
+
+    wantedBy = [ "multi-user.target" ];
+
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+
+    before = [ "docker-basalt.service" ];
+
+    serviceConfig = {
+      Type = "oneshot";
+      User = "root";
+      Group = "root";
+      StateDirectory = "basalt";
+      StateDirectoryMode = "0755";
+    };
+
+    path = [
+      pkgs.curl
+      pkgs.coreutils
+    ];
+
+    script = ''
+      set -euo pipefail
+
+      mkdir -p "${modelsDir}"
+      rm -f "${readyFile}"
+
+      ${modelDownloads}
+
+      touch "${readyFile}"
+      echo "All Basalt models are available."
+    '';
+  };
+
+  # ------------------------------------------------------------
+  # Build Docker image
+  # ------------------------------------------------------------
+
+  systemd.services.basalt-image = {
+    description = "Build Basalt Docker image";
+
+    wantedBy = [ "multi-user.target" ];
+
+    wants = [
+      "network-online.target"
+      "docker.service"
+    ];
+
+    requires = [ "docker.service" ];
+
+    after = [
+      "network-online.target"
+      "docker.service"
+    ];
+
+    before = [ "docker-basalt.service" ];
+
+    path = [
+      pkgs.docker
+    ];
+
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+
+    script = ''
+      set -euo pipefail
+
+      if docker image inspect "${imageTag}" >/dev/null 2>&1; then
+        echo "Basalt image already exists: ${imageTag}"
+        exit 0
+      fi
+
+      docker build \
+        --build-arg BASALT_MODELS=qwen4exp \
+        --tag "${imageTag}" \
+        "${patchedBasalt}"
+    '';
+  };
+
+  # ------------------------------------------------------------
+  # Basalt container
+  # ------------------------------------------------------------
+
   virtualisation.oci-containers = {
-    backend = "podman";
+    backend = "docker";
 
     containers.basalt = {
       image = imageTag;
@@ -144,76 +216,40 @@ in
       volumes = [
         "${stateDir}:/data"
         "${modelsDir}:/models:ro"
-        "${configFile}:/data/basalt_config.json:ro"
+        "${basaltConfig}:/data/basalt_config.json:ro"
       ];
 
-      # Keep the existing llama.cpp port 2001.
-      # Only expose Basalt locally; use Caddy for remote access.
       ports = [
-        "127.0.0.1:2002:2002"
-      ];
-
-      devices = [
-        "nvidia.com/gpu=all"
+        "0.0.0.0:${toString hostPort}:${toString containerPort}"
       ];
 
       extraOptions = [
+        "--device=nvidia.com/gpu=all"
         "--cap-add=IPC_LOCK"
         "--ulimit=memlock=-1:-1"
       ];
     };
   };
 
-  # Build the image once per pinned source revision.
-  systemd.services.${imageBuildService} = {
-    description = "Build Basalt CUDA container image";
+  # ------------------------------------------------------------
+  # Container service dependencies
+  # ------------------------------------------------------------
 
-    wantedBy = [ "multi-user.target" ];
-    wants = [ "network-online.target" ];
-    after = [ "network-online.target" ];
-    before = [ "${containerService}.service" ];
-
-    path = [ pkgs.podman ];
-
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-    };
-
-    script = ''
-      if ${pkgs.podman}/bin/podman image exists ${lib.escapeShellArg imageTag}; then
-        echo "Basalt image already exists: ${imageTag}"
-        exit 0
-      fi
-
-      exec ${pkgs.podman}/bin/podman build \
-        --build-arg BASALT_MODELS=qwen4exp \
-        --tag ${lib.escapeShellArg imageTag} \
-        ${basalt}
-    '';
-  };
-
-  # Extend the NixOS-generated Podman unit.
-  systemd.services.${containerService} = {
+  systemd.services.docker-basalt = {
     requires = [
-      "${imageBuildService}.service"
+      "docker.service"
+      "basalt-image.service"
+      "basalt-pull-models.service"
       "nvidia-container-toolkit-cdi-generator.service"
     ];
 
     after = [
-      "${imageBuildService}.service"
+      "docker.service"
+      "basalt-image.service"
+      "basalt-pull-models.service"
       "nvidia-container-toolkit-cdi-generator.service"
     ];
 
-    serviceConfig = {
-      StateDirectory = "basalt";
-
-      # A single condition: both models must have been provisioned.
-      ConditionPathExists = readyFile;
-    };
+    unitConfig.ConditionPathExists = readyFile;
   };
-
-  environment.systemPackages = [
-    pullModels
-  ];
 }
