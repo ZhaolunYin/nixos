@@ -24,8 +24,7 @@
 
                     "npm:@sting8k/pi-vcc",
                     "npm:pi-context-prune",
-                    "npm:pi-searxng",
-                    "npm:pi-subagents"
+                    "npm:pi-searxng"
                 ],
                 "llamaSettings": {
                     "servers": [
