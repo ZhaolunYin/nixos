@@ -1,4 +1,15 @@
 { pkgs, llama-cpp, ... }:
+let
+    webuiConfig = pkgs.writeText "webui-config.json" (builtins.toJSON {
+        systemMessage = "You are a helpful assistant. Use the search tool for current information.";
+        mcpServers = [{
+            name = "searxng";
+            url = "http://192.168.1.11:2002/mcp";
+            useProxy = true;
+            enabled = true;
+        }];
+    });
+in
 {
     services.llama-cpp = {
         enable = true;
@@ -14,6 +25,8 @@
             threads = 8;
 
             jinja = true;
+
+            webui-config-file = "${webuiConfig}";
 
             models-max = 1;
             sleep-idle-seconds = 3600;
@@ -81,6 +94,6 @@
 
     environment.systemPackages = [
         llama-cpp.packages.${pkgs.stdenv.hostPlatform.system}.cuda
-        pkgs.python3Packages.huggingface-hub
+            pkgs.python3Packages.huggingface-hub
     ];
 }
