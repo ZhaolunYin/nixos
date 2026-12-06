@@ -1,196 +1,219 @@
-# vim: set tabstop=4 shiftwidth=4 expandtab :
-# Basalt (github.com/jesdga95/basalt): a local inference engine for NVIDIA Blackwell, serving the
-# OpenAI and Anthropic APIs. It takes over port 2001 from services/llama.nix and serves the same
-# model ids, so openclaw.nix and share/_coding/_home/pi.nix keep pointing at the same place.
-#
-# It runs as the container upstream's Dockerfile describes, built here with podman: the CUDA
-# toolchain, the python venv and the compiled engine all live in the image, and nothing CUDA-related
-# is in the Nix build.
-#
-# ── What is in this file ──────────────────────────────────────────────────────
-# systemd.services.basalt-image  `podman build` of the flake's basalt source, once per source
-# virtualisation.oci-containers  the container: the image above, the packs read-only on /models,
-#                                the config on /data/basalt_config.json, the GPU through CDI
-# basalt-pull-models             downloads the two .basalt packs into /var/lib/basalt/models
-#
-# ── First run ─────────────────────────────────────────────────────────────────
-# 1. sudo basalt-pull-models          # 32 GiB + 122 GiB; needs ~160 GiB free in /var
-# 2. nixos-rebuild switch --flake .#homelab
-#    # the switch builds the image: a CUDA compile, ten to twenty minutes the first time
-# 3. journalctl -u podman-basalt -f   # and -u basalt-image for the build itself
-#
-# The container waits for the packs: ConditionPathExists leaves it inactive instead of failing on
-# missing weights and restarting until someone notices.
+
 {
-    pkgs,
-    lib,
-    basalt,
-    ...
+  pkgs,
+  lib,
+  basalt,
+  ...
 }:
+
 let
-    # Where the packs live, and what the container keeps beside them (per-model cache, engine log,
-    # request totals): /var/lib/basalt is the container's /data, and HOME points there.
-    stateDir = "/var/lib/basalt";
-    modelsDir = "${stateDir}/models";
+  stateDir = "/var/lib/basalt";
+  modelsDir = "${stateDir}/models";
+  readyFile = "${modelsDir}/.ready";
 
-    # The packs the config below names, and what basalt-pull-models fetches. NVFP4 experts for both.
-    packs = [
-        {
-            repo = "jesdga/Qwen4-35B-A3B-Basalt";
-            file = "Qwen4-35B-A3B-NVFP4.basalt";
-            alias = "Qwen4-35B-A3B";
-            context = 196608;
-        }
-        {
-            repo = "jesdga/Qwen3.8-Flash-Next-Basalt";
-            file = "Qwen3.8-FN-NVFP4-DQ6_K.basalt";
-            alias = "qwen3.8-flash-next";
-            context = 131072;
-        }
-    ];
+  containerService = "podman-basalt";
+  imageBuildService = "basalt-image";
 
-    containerService = "podman-basalt";
-    imageBuildService = "basalt-image";
+  # Pin the source through flake.lock.
+  basaltVersion = "0.7.0";
+  sourceHash = builtins.substring 0 12 (
+    builtins.hashString "sha256" "${basalt}"
+  );
 
-    # Tagged after the source, so updating the flake input rebuilds the image and an unchanged
-    # source is a no-op instead of another ten-minute compile on every switch.
-    imageTag =
-        "localhost/basalt:0.7.0-${builtins.substring 0 12 (builtins.hashString "sha256" "${basalt}")}";
+  imageTag = "localhost/basalt:${basaltVersion}-${sourceHash}";
 
-    # basalt_config.json, version 2 (docs/configuration/index.md upstream). Paths are the
-    # container's: the packs are mounted on /models, and /data is writable (HOME lands there).
-    #
-    # Contexts and `kv int8` are what services/llama.nix ran on this card; `gpu "0"` is the only
-    # card, and CDI shows the container just that one. Both packs are far larger than the 12 GiB of
-    # VRAM, so the engine splits them itself: experts it cannot hold go to page-locked RAM and to
-    # the SSD (the resident tier, the expert cache and the pool sizes are automatic, and only need
-    # naming if a measured run says otherwise). Sampling is left to the packs: their
-    # generation_config is temperature 1.0, top-p 0.95, top-k 20, which is what llama.nix set.
-    serverConfig = builtins.toJSON {
-        version = 2;
-        models = map (
-            p: {
-                # the ids openclaw.nix and pi ask for; a request without a model is a 404 while two
-                # are configured, so the names have to be exact.
-                alias = p.alias;
-                model = "/models/${p.file}";
-                gpu = "0";
-                kv = "int8";
-                "max-context" = p.context;
-            }
-        ) packs;
-        engine = {
-            # services.llama-cpp's sleep-idle-seconds: the engine sleeps after an idle hour and
-            # wakes on the next request. Shared by both models, so one sleep for the pair.
-            "idle-sleep" = 3600;
-        };
-        server = {
-            host = "0.0.0.0"; # the LAN reaches it, as with llama.cpp: no api-key
-            port = 2001; # the image's ENTRYPOINT does not override it, so the port map has to match
-            # /data, not ${stateDir}: the server writes it inside the container.
-            "totals-file" = "/data/totals.json";
-        };
+  # Model sizes are approximate.
+  # Qwen4: 43 GiB; QFN: 122 GiB.
+  packs = [
+    {
+      repo = "jesdga/Qwen4-35B-A3B-Basalt";
+      file = "Qwen4-35B-A3B-NVFP4.basalt";
+      alias = "Qwen4-35B-A3B";
+      context = 196608;
+      expectedBytes = 46200000000;
+      revision = "main";
+    }
+    {
+      repo = "jesdga/Qwen3.8-Flash-Next-Basalt";
+      file = "Qwen3.8-FN-NVFP4-DQ6_K.basalt";
+      alias = "qwen3.8-flash-next";
+      context = 131072;
+      expectedBytes = 131000000000;
+      revision = "main";
+    }
+  ];
+
+  serverConfig = builtins.toJSON {
+    version = 2;
+
+    models = map (p: {
+      inherit (p) alias;
+      model = "/models/${p.file}";
+      gpu = "0";
+      kv = "int8";
+      max-context = p.context;
+      idle-sleep = 3600;
+    }) packs;
+
+    engine = {
+      resident-experts = true;
     };
 
-    configFile = pkgs.writeText "basalt_config.json" serverConfig;
+    server = {
+      host = "0.0.0.0";
+      port = 2002;
+      totals-file = "/data/totals.json";
+    };
+  };
 
-    # The packs are 155 GiB and never go into the Nix store or the image. Resumable, and re-running
-    # it is the check: hf download skips files that are already there and whole.
-    pullModels = pkgs.writeShellScriptBin "basalt-pull-models" ''
-        set -euo pipefail
-        mkdir -p ${modelsDir}
+  configFile = pkgs.writeText "basalt_config.json" serverConfig;
+
+  hf = "${pkgs.python3Packages.huggingface-hub}/bin/hf";
+
+  pullModels = pkgs.writeShellScriptBin "basalt-pull-models" ''
+    set -euo pipefail
+
+    mkdir -p ${modelsDir}
+
+    # Require 190 GiB free for the two packs plus download overhead.
+    available=$(${pkgs.coreutils}/bin/df \
+      --output=avail -B1 ${stateDir} | ${pkgs.coreutils}/bin/tail -n1)
+
+    required=$((190 * 1024 * 1024 * 1024))
+
+    if (( available < required )); then
+      echo "Insufficient free space in ${stateDir}"
+      echo "Available: $((available / 1024 / 1024 / 1024)) GiB"
+      echo "Required: 190 GiB"
+      exit 1
+    fi
+
+    # Do not modify files while the inference engine has them open.
+    ${pkgs.systemd}/bin/systemctl stop ${containerService}.service || true
+
+    rm -f ${readyFile}
+
     ${lib.concatMapStringsSep "\n" (p: ''
-        echo "== ${p.repo} / ${p.file}"
-        ${pkgs.python3Packages.huggingface-hub}/bin/hf download ${p.repo} ${p.file} --local-dir ${modelsDir}
+      echo "Downloading ${p.repo}/${p.file}"
+
+      ${hf} download \
+        ${lib.escapeShellArg p.repo} \
+        ${lib.escapeShellArg p.file} \
+        --revision ${lib.escapeShellArg p.revision} \
+        --local-dir ${modelsDir}
+
+      file="${modelsDir}/${p.file}"
+
+      if [ ! -s "$file" ]; then
+        echo "Missing or empty model: $file"
+        exit 1
+      fi
+
+      actual=$(${pkgs.coreutils}/bin/stat -c %s "$file")
+
+      if (( actual != ${toString p.expectedBytes} )); then
+        echo "Unexpected file size for $file"
+        echo "Expected: ${toString p.expectedBytes}"
+        echo "Actual: $actual"
+        exit 1
+      fi
     '') packs}
-    '';
+
+    # Publish readiness only after every pack has passed validation.
+    touch ${readyFile}
+
+    echo "All Basalt models are ready."
+
+    ${pkgs.systemd}/bin/systemctl start ${containerService}.service
+  '';
+
 in
 {
-    # Rootful: the packs, the NVIDIA device nodes and the image storage are all root-owned, and the
-    # container mounts /var/lib/basalt the same way services.llama-cpp used /var/lib.
-    virtualisation.podman.enable = true;
+  virtualisation.podman.enable = true;
 
-    # Generates /run/cdi/nvidia.yaml at boot, which is what makes `nvidia.com/gpu=all` below
-    # resolvable. Without it the container starts and finds no GPU.
-    hardware.nvidia-container-toolkit.enable = true;
+  hardware.nvidia-container-toolkit.enable = true;
 
-    virtualisation.oci-containers = {
-        backend = "podman";
-        containers.basalt = {
-            image = imageTag;
-            pull = "never"; # built by basalt-image.service, not in a registry
-            autoStart = true;
+  virtualisation.oci-containers = {
+    backend = "podman";
 
-            volumes = [
-                "${stateDir}:/data"
-                "${modelsDir}:/models"
-                # the image's entrypoint is `basalt serve --config /data/basalt_config.json`
-                "${configFile}:/data/basalt_config.json:ro"
-            ];
-            ports = [ "2001:2001" ];
+    containers.basalt = {
+      image = imageTag;
+      pull = "never";
+      autoStart = true;
 
-            devices = [ "nvidia.com/gpu=all" ];
-            capabilities = {
-                # locking the resident expert tier past the 64 KiB default
-                IPC_LOCK = true;
-            };
-            extraOptions = [
-                "--ulimit"
-                "memlock=-1:-1"
-            ];
-        };
+      volumes = [
+        "${stateDir}:/data"
+        "${modelsDir}:/models:ro"
+        "${configFile}:/data/basalt_config.json:ro"
+      ];
+
+      # Keep the existing llama.cpp port 2001.
+      # Only expose Basalt locally; use Caddy for remote access.
+      ports = [
+        "127.0.0.1:2002:2002"
+      ];
+
+      devices = [
+        "nvidia.com/gpu=all"
+      ];
+
+      extraOptions = [
+        "--cap-add=IPC_LOCK"
+        "--ulimit=memlock=-1:-1"
+      ];
+    };
+  };
+
+  # Build the image once per pinned source revision.
+  systemd.services.${imageBuildService} = {
+    description = "Build Basalt CUDA container image";
+
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    before = [ "${containerService}.service" ];
+
+    path = [ pkgs.podman ];
+
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
     };
 
-    systemd.services.${imageBuildService} = {
-        description = "Build the basalt container image";
-        documentation = [ "https://github.com/jesdga95/basalt" ];
-        wantedBy = [ "multi-user.target" ];
-        after = [ "network-online.target" ];
-        wants = [ "network-online.target" ];
-        before = [ "${containerService}.service" ];
+    script = ''
+      if ${pkgs.podman}/bin/podman image exists ${lib.escapeShellArg imageTag}; then
+        echo "Basalt image already exists: ${imageTag}"
+        exit 0
+      fi
 
-        path = [ pkgs.podman ];
-        serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-        };
+      exec ${pkgs.podman}/bin/podman build \
+        --build-arg BASALT_MODELS=qwen4exp \
+        --tag ${lib.escapeShellArg imageTag} \
+        ${basalt}
+    '';
+  };
 
-        script = ''
-            if ${pkgs.podman}/bin/podman image exists ${lib.escapeShellArg imageTag}; then
-                echo "image ${imageTag} is already built"
-                exit 0
-            fi
+  # Extend the NixOS-generated Podman unit.
+  systemd.services.${containerService} = {
+    requires = [
+      "${imageBuildService}.service"
+      "nvidia-container-toolkit-cdi-generator.service"
+    ];
 
-            # -DBASALT_MODELS is required and an unknown id stops the build. Both served models are
-            # the qwen4exp architecture (Qwen4-35B-A3B and Qwen3.8-Flash-Next share it), so the
-            # other architectures are left out -- that is most of the compile. The Dockerfile
-            # compiles for sm_120, the RTX 5070, and needs no GPU to do it.
-            exec ${pkgs.podman}/bin/podman build \
-                --build-arg BASALT_MODELS=qwen4exp \
-                --tag ${lib.escapeShellArg imageTag} \
-                ${basalt}
-        '';
+    after = [
+      "${imageBuildService}.service"
+      "nvidia-container-toolkit-cdi-generator.service"
+    ];
+
+    serviceConfig = {
+      StateDirectory = "basalt";
+
+      # A single condition: both models must have been provisioned.
+      ConditionPathExists = readyFile;
     };
+  };
 
-    systemd.services.${containerService} = {
-        after = [
-            "${imageBuildService}.service"
-            "nvidia-container-toolkit-cdi-generator.service"
-        ];
-        requires = [
-            "${imageBuildService}.service"
-            "nvidia-container-toolkit-cdi-generator.service"
-        ];
-
-        serviceConfig = {
-            # /data and the packs have to exist before the mounts are set up.
-            StateDirectory = "basalt";
-
-            # No pack, no start: the unit stays inactive rather than failing and restarting on a
-            # missing 155 GiB of weights.
-            ConditionPathExists = map (p: "${modelsDir}/${p.file}") packs;
-        };
-    };
-
-    environment.systemPackages = [ pullModels ];
+  environment.systemPackages = [
+    pullModels
+  ];
 }
