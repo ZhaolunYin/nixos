@@ -18,7 +18,11 @@
             disableMinSize = true;
             frameless = false;
             transparent = false;
+
             enabledThemes = [ ];
+            themeLinks = [
+                "https://catppuccin.github.io/discord/dist/catppuccin-mocha-mauve.theme.css"
+            ];
 
             plugins = {
                 ClearURLs.enabled = true;

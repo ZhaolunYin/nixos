@@ -7,7 +7,7 @@
             {
                 AI = [
                     {
-                        Llama = {
+                        Basalt = {
                             href = "http://192.168.1.11:2001";
                             description = "Local AI models";
                         };

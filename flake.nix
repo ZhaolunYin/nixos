@@ -2,6 +2,11 @@
     description = "My Nixos config";
 
     inputs = {
+        # Not a flake: the source is the build input (homelab/modules/nixos/services/basalt.nix).
+        basalt = {
+            url = "github:jesdga95/basalt";
+            flake = false;
+        };
         catppuccin.url = "github:catppuccin/nix";
         disko.url = "github:nix-community/disko";
         flake-parts.url = "github:hercules-ci/flake-parts";

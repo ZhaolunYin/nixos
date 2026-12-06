@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "basalt": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796572553,
+        "narHash": "sha256-HCHFf52+yUIxz0L4CrXIYWn7u1Gsmb8QpHQV89UdDsA=",
+        "owner": "jesdga95",
+        "repo": "basalt",
+        "rev": "2bf7cb03a3c2fa262dc9d5920344f07f3bfdb4a1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jesdga95",
+        "repo": "basalt",
+        "type": "github"
+      }
+    },
     "beautysh": {
       "inputs": {
         "nixpkgs": [
@@ -982,6 +998,7 @@
     },
     "root": {
       "inputs": {
+        "basalt": "basalt",
         "catppuccin": "catppuccin",
         "disko": "disko",
         "flake-parts": "flake-parts",

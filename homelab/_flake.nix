@@ -3,7 +3,7 @@
   flake.nixosConfigurations.homelab = inputs.nixpkgs.lib.nixosSystem {
     system = "x86_64-linux";
     specialArgs = {
-      inherit (inputs) llama-cpp openclaw;
+      inherit (inputs) basalt llama-cpp openclaw;
     };
     modules = [
       (inputs.import-tree ./.)

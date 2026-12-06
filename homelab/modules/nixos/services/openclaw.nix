@@ -25,7 +25,7 @@
 # 4. sanity check: sudo openclaw-ctl channels status --probe
 #
 # ── Model ids ─────────────────────────────────────────────────────────────────
-# `models.providers.llamacpp.models[].id` must match what llama-server reports:
+# `models.providers.basalt.models[].id` must match what basalt reports:
 #   curl -s http://127.0.0.1:2001/v1/models | jq -r '.data[].id'
 {
   pkgs,
@@ -120,14 +120,14 @@ in
       };
 
       models = {
-        providers.llamacpp = {
+        providers.basalt = {
           api = "openai-completions";
           baseUrl = "http://127.0.0.1:2001/v1";
-          # llama-server listens without auth on this box.
+          # basalt serves without an api-key on this box.
           apiKey = "none";
           maxTokens = 8192;
 
-          # ids match the models-preset names in services/llama.nix
+          # ids match the aliases in services/basalt.nix
           models = [
             {
               id = "qwen3.8-flash-next";
@@ -155,19 +155,6 @@ in
                 cacheWrite = 0;
               };
             }
-            {
-              id = "qwen3.8-27B";
-              name = "Qwen3.8 27B";
-              input = [ "text" ];
-              reasoning = false;
-              contextWindow = 65536;
-              cost = {
-                input = 0;
-                output = 0;
-                cacheRead = 0;
-                cacheWrite = 0;
-              };
-            }
           ];
         };
       };
@@ -175,10 +162,9 @@ in
       agents = {
         defaults = {
           model = {
-            primary = "llamacpp/Qwen4-35B-A3B";
+            primary = "basalt/Qwen4-35B-A3B";
             fallbacks = [
-              "llamacpp/qwen4-35B-A3B"
-              "llamacpp/qwen3.8-27B"
+              "basalt/qwen3.8-flash-next"
             ];
           };
           heartbeat.every = "0m";
