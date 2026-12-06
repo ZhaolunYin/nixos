@@ -1,10 +1,9 @@
 { pkgs, llama-cpp, ... }:
 let
     webuiConfig = pkgs.writeText "webui-config.json" (builtins.toJSON {
-        systemMessage = "You are a helpful assistant. Use the search tool for current information.";
         mcpServers = [{
             name = "searxng";
-            url = "http://192.168.1.11:2002/mcp";
+            url = "http://192.168.1.11:2002";
             useProxy = true;
             enabled = true;
         }];
