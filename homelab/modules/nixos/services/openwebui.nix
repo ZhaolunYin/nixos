@@ -12,6 +12,7 @@
 
             ENABLE_SIGNUP = "True";
             DEFAULT_USER_ROLE = "user";
+            BYPASS_MODEL_ACCESS_CONTROL = "True";
 
             ENABLE_WEB_SEARCH = "True";
             WEB_SEARCH = "always";
