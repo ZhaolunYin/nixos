@@ -71,8 +71,8 @@ let
                 alias = "Qwen4-35B-A3B";
                 model = "/var/lib/basalt/models/Qwen4-35B-A3B-NVFP4.basalt";
                 gpu = "0";
-                max-context = 1048576;
-                kv = "nvfp4";
+                max-context = 524288;
+                kv = "int8";
                 max-running = 4;
             }
             {
