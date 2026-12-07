@@ -77,7 +77,7 @@ let
             }
             {
                 alias = "qwen3.8-flash-next";
-                model = "/var/lib/basalt/models/Qwen3.8-FN-NVFP4-DQ6_K.basalt";
+                model = "/var/lib/basalt/models/Qwen3.8-FN-UD-IQ3_XXS.basalt";
                 gpu = "0";
                 max-context = 131072;
                 kv = "nvfp4";
@@ -142,10 +142,10 @@ in
             /var/lib/basalt/.venv/bin/pip install -r ${basaltPkg}/share/basalt/requirements.txt huggingface_hub
 
             # Download the .basalt model files if not already present
-            if [ ! -f /var/lib/basalt/models/Qwen3.8-FN-NVFP4-DQ6_K.basalt ]; then
+            if [ ! -f /var/lib/basalt/models/Qwen3.8-FN-UD-IQ3_XXS.basalt ]; then
                 /var/lib/basalt/.venv/bin/hf download \
                     jesdga/Qwen3.8-Flash-Next-Basalt \
-                    Qwen3.8-FN-NVFP4-DQ6_K.basalt \
+                    Qwen3.8-FN-UD-IQ3_XXS.basalt \
                     --local-dir /var/lib/basalt/models
             fi
             if [ ! -f /var/lib/basalt/models/Qwen4-35B-A3B-NVFP4.basalt ]; then
