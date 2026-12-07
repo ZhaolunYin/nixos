@@ -90,6 +90,7 @@ let
         server = {
             host = "0.0.0.0";
             port = 2001;
+            vision = "dynamic";
             lazy = true;
         };
     };
