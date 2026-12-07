@@ -8,12 +8,10 @@
     home.file = {
         ".pi/agent/settings.json".text = ''
             {
-                "defaultProvider": "llama-cpp",
-                "defaultModel": "Qwen3.8-Flash-Next",
                 "defaultThinkingLevel": "high",
                 "packages": [
-                    "npm:pi-llama-cpp",
-
+                    "npm:pi-dynamic-models",
+                    
                     "npm:pi-token-speed",
                     "npm:pi-tool-display",
 
@@ -25,18 +23,18 @@
                     "npm:@sting8k/pi-vcc",
                     "npm:pi-context-prune",
                     "npm:pi-searxng"
-                ],
-                "llamaSettings": {
-                    "servers": [
-                        {
-                            "url": "http://192.168.1.11:2001",
-                            "id": "homelab",
-                            "name": "Homelab"
-                        }
-                    ],
-                    "serverTimeout": 3600000,
-                    "pollingTimeout": 300000
-                }
+                ]
+            }
+        '';
+        ".pi/agent/dynamic-models.json".text = ''
+            {
+                "endpoints": [
+                    {
+                        "name": "basalt",
+                        "baseUrl": "http://192.168.1.11:2001/v1",
+                        "apiKey": "dummy"
+                    }
+                ]
             }
         '';
         ".pi/searxng.json".text = ''

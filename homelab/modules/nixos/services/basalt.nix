@@ -1,255 +1,180 @@
-
-{ config, lib, pkgs, basalt, ... }:
-
+{ pkgs, lib, ... }:
 let
-  stateDir = "/var/lib/basalt";
-  modelsDir = "${stateDir}/models";
-  readyFile = "${modelsDir}/.ready";
+    jsonFormat = pkgs.formats.json { };
 
-  # Keep Basalt separate from the existing llama.cpp server.
-  hostPort = 2002;
-  containerPort = 2001;
+    # 1. Build Basalt C++/CUDA binaries and bundle serve/ + requirements.txt from GitHub
+    basaltPkg = pkgs.cudaPackages_13.backendStdenv.mkDerivation {
+        pname = "basalt";
+        version = "0.7.0";
 
-  packs = [
-    {
-      repo = "jesdga/Qwen4-35B-A3B-Basalt";
-      file = "Qwen4-35B-A3B-NVFP4.basalt";
-      alias = "Qwen4-35B-A3B";
-      context = 196608;
-    }
-    {
-      repo = "jesdga/Qwen3.8-Flash-Next-Basalt";
-      file = "Qwen3.8-FN-NVFP4-DQ6_K.basalt";
-      alias = "qwen3.8-flash-next";
-      context = 131072;
-    }
-  ];
+        src = pkgs.fetchFromGitHub {
+            owner = "jesdga95";
+            repo = "basalt";
+            rev = "v0.7.0"; # Or a specific commit hash from main
+            # On first nixos-rebuild, Nix will print the expected sha256; paste it here:
+            hash = "sha256-x0FpWhEJ2It6cGU6jSI0ETrmF8omXIRxlPgj1gBi+bs=";
+        };
 
-  imageHash = builtins.substring 0 12 (
-    builtins.hashString "sha256" (toString basalt)
-  );
+        nativeBuildInputs = with pkgs; [
+            cmake
+            ninja
+            python312
+            makeWrapper
+            cudaPackages_13.cuda_nvcc
+        ];
 
-  imageTag = "localhost/basalt:0.7.0-${imageHash}";
+        buildInputs = with pkgs; [
+            cudaPackages_13.cudatoolkit
+            cudaPackages_13.cuda_cudart
+            cudaPackages_13.libcublas
+        ];
 
-  # Fully qualify the CUDA base image so Docker does not need
-  # Podman's unqualified-image registry resolution.
-  patchedBasalt = pkgs.runCommand "basalt-docker-source" {} ''
-    cp -r ${basalt} "$out"
-    chmod -R u+w "$out"
+        cmakeFlags = [
+            "-DCMAKE_BUILD_TYPE=Release"
+            "-DBASALT_MODELS=all"
+        ];
 
-    substituteInPlace "$out/Dockerfile" \
-      --replace-fail \
-      'FROM nvidia/cuda:' \
-      'FROM docker.io/nvidia/cuda:'
-  '';
+        # CMake outputs bin/basalt, bin/basalt-bench, bin/basalt-probe, bin/basalt-vision
+        # Copy binaries plus serve/, data/, and requirements.txt into the Nix store output
+        installPhase = ''
+            runHook preInstall
 
-  basaltConfig = pkgs.writeText "basalt_config.json" (
-    builtins.toJSON {
-      version = 2;
+            mkdir -p $out/bin $out/share/basalt
+            cp -r ../bin/* $out/bin/
 
-      models = map (pack: {
-        name = pack.alias;
-        path = "/models/${pack.file}";
-        gpu = "0";
-        kv = "int8";
-        max-context = pack.context;
-      }) packs;
+            cp -r ../serve ../data ../requirements.txt $out/
+            cp -r ../serve ../data ../requirements.txt $out/share/basalt/
 
-      engine = {
-        resident-experts = true;
-      };
+            [ -d ../scripts ] && cp -r ../scripts $out/ && cp -r ../scripts $out/share/basalt/
+            [ -d ../tools ] && cp -r ../tools $out/ && cp -r ../tools $out/share/basalt/
+            cp -f ../*.py $out/share/basalt/ 2>/dev/null || true
 
-      server = {
-        host = "0.0.0.0";
-        port = containerPort;
-      };
+            # Wrap binaries so they find CUDA 13 and NVIDIA driver libraries at runtime
+            for prog in $out/bin/*; do
+                wrapProgram "$prog" \
+                    --prefix LD_LIBRARY_PATH : "/run/opengl-driver/lib:${lib.makeLibraryPath [
+                        pkgs.cudaPackages_13.cudatoolkit
+                        pkgs.cudaPackages_13.cuda_cudart
+                        pkgs.cudaPackages_13.libcublas
+                    ]}"
+            done
 
-      totals-file = "/data/totals.json";
-    }
-  );
+            runHook postInstall
+        '';
+    };
 
-  modelDownloads = lib.concatMapStringsSep "\n" (pack: ''
-    destination="${modelsDir}/${pack.file}"
-
-    if [ ! -s "$destination" ]; then
-      echo "Downloading ${pack.file}"
-
-      ${pkgs.curl}/bin/curl \
-        --fail \
-        --location \
-        --retry 5 \
-        --retry-delay 5 \
-        "https://huggingface.co/${pack.repo}/resolve/main/${pack.file}" \
-        --output "$destination.tmp"
-
-      mv "$destination.tmp" "$destination"
-    else
-      echo "Already downloaded: ${pack.file}"
-    fi
-  '') packs;
-
+    # 2. Declarative basalt_config.json (Schema v2)
+    basaltConfig = {
+        version = 2;
+        models = [
+            {
+                alias = "Qwen4-35B-A3B";
+                model = "/var/lib/basalt/models/Qwen4-35B-A3B-NVFP4.basalt";
+                gpu = "0";
+                max-context = 262144;
+                kv = "nvfp4";
+            }
+            {
+                alias = "qwen3.8-flash-next";
+                model = "/var/lib/basalt/models/Qwen3.8-FN-NVFP4-DQ6_K.basalt";
+                gpu = "0";
+                max-context = 131072;
+                kv = "nvfp4";
+            }
+        ];
+        engine = {
+            "resident-experts" = true;
+        };
+        server = {
+            host = "0.0.0.0";
+            port = 2001;
+            lazy = true;
+        };
+    };
+    configFile = jsonFormat.generate "basalt_config.json" basaltConfig;
 in
 {
-  # ------------------------------------------------------------
-  # Docker and NVIDIA
-  # ------------------------------------------------------------
+    # Expose basalt, basalt-bench, basalt-probe, and basalt-vision system-wide
+    environment.systemPackages = [
+        basaltPkg
+        pkgs.ffmpeg # Required if using --vision with video inputs
+    ];
 
-  virtualisation.docker = {
-    enable = true;
-    enableOnBoot = true;
-
-    daemon.settings = {
-      features.cdi = true;
+    # Dedicated system user and /var/lib/basalt state directory
+    users.users.basalt = {
+        isSystemUser = true;
+        group = "basalt";
+        home = "/var/lib/basalt";
+        createHome = true;
     };
-  };
+    users.groups.basalt = { };
 
-  hardware.nvidia-container-toolkit.enable = true;
+    # 3. Bootstrap Python venv (requirements.txt) and download the .basalt model file
+    systemd.services.basalt-setup = {
+        description = "Install Basalt Python dependencies and download model weights";
+        after = [ "network-online.target" ];
+        wants = [ "network-online.target" ];
+        before = [ "basalt.service" ];
+        wantedBy = [ "multi-user.target" ];
 
-  # ------------------------------------------------------------
-  # Directories
-  # ------------------------------------------------------------
+        path = with pkgs; [ python312 gcc stdenv.cc.cc.lib ];
 
-  systemd.tmpfiles.rules = [
-    "d ${stateDir} 0755 root root -"
-    "d ${modelsDir} 0755 root root -"
-  ];
+        serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            User = "basalt";
+            Group = "basalt";
+            WorkingDirectory = "/var/lib/basalt";
+            Environment = "LD_LIBRARY_PATH=${pkgs.stdenv.cc.cc.lib}/lib";
+        };
 
-  # ------------------------------------------------------------
-  # Download models
-  # ------------------------------------------------------------
+        script = ''
+            mkdir -p /var/lib/basalt/models
 
-  systemd.services.basalt-pull-models = {
-    description = "Download Basalt model files";
+            # Create venv and install requirements.txt + huggingface_hub if missing or updated
+            if [ ! -d /var/lib/basalt/.venv ]; then
+                python3 -m venv /var/lib/basalt/.venv
+            fi
 
-    wantedBy = [ "multi-user.target" ];
+            /var/lib/basalt/.venv/bin/pip install --upgrade pip
+            /var/lib/basalt/.venv/bin/pip install -r ${basaltPkg}/share/basalt/requirements.txt huggingface_hub
 
-    wants = [ "network-online.target" ];
-    after = [ "network-online.target" ];
-
-    before = [ "docker-basalt.service" ];
-
-    serviceConfig = {
-      Type = "oneshot";
-      User = "root";
-      Group = "root";
-      StateDirectory = "basalt";
-      StateDirectoryMode = "0755";
-    };
-
-    path = [
-      pkgs.curl
-      pkgs.coreutils
-    ];
-
-    script = ''
-      set -euo pipefail
-
-      mkdir -p "${modelsDir}"
-      rm -f "${readyFile}"
-
-      ${modelDownloads}
-
-      touch "${readyFile}"
-      echo "All Basalt models are available."
-    '';
-  };
-
-  # ------------------------------------------------------------
-  # Build Docker image
-  # ------------------------------------------------------------
-
-  systemd.services.basalt-image = {
-    description = "Build Basalt Docker image";
-
-    wantedBy = [ "multi-user.target" ];
-
-    wants = [
-      "network-online.target"
-      "docker.service"
-    ];
-
-    requires = [ "docker.service" ];
-
-    after = [
-      "network-online.target"
-      "docker.service"
-    ];
-
-    before = [ "docker-basalt.service" ];
-
-    path = [
-      pkgs.docker
-    ];
-
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
+            # Download the .basalt model files if not already present
+            if [ ! -f /var/lib/basalt/models/Qwen3.8-FN-NVFP4-DQ6_K.basalt ]; then
+                /var/lib/basalt/.venv/bin/hf download \
+                    jesdga/Qwen3.8-Flash-Next-Basalt \
+                    Qwen3.8-FN-NVFP4-DQ6_K.basalt \
+                    --local-dir /var/lib/basalt/models
+            fi
+            if [ ! -f /var/lib/basalt/models/Qwen4-35B-A3B-NVFP4.basalt ]; then
+                /var/lib/basalt/.venv/bin/hf download \
+                    jesdga/Qwen4-35B-A3B-Basalt \
+                    Qwen4-35B-A3B-NVFP4.basalt \
+                    --local-dir /var/lib/basalt/models
+            fi
+        '';
     };
 
-    script = ''
-      set -euo pipefail
+    # 4. Run Basalt inference server using the built binary, venv Python, and v2 config
+    systemd.services.basalt = {
+        description = "Basalt AI Inference Server";
+        after = [ "network.target" "nvidia-persistenced.service" "basalt-setup.service" ];
+        requires = [ "basalt-setup.service" ];
+        wantedBy = [ "multi-user.target" ];
 
-      if docker image inspect "${imageTag}" >/dev/null 2>&1; then
-        echo "Basalt image already exists: ${imageTag}"
-        exit 0
-      fi
+        environment = {
+            PYTHONPATH = "${basaltPkg}/share/basalt:${basaltPkg}/share/basalt/scripts:${basaltPkg}/share/basalt/tools";
+        };
 
-      docker build \
-        --build-arg BASALT_MODELS=qwen4exp \
-        --tag "${imageTag}" \
-        "${patchedBasalt}"
-    '';
-  };
-
-  # ------------------------------------------------------------
-  # Basalt container
-  # ------------------------------------------------------------
-
-  virtualisation.oci-containers = {
-    backend = "docker";
-
-    containers.basalt = {
-      image = imageTag;
-      pull = "never";
-      autoStart = true;
-
-      volumes = [
-        "${stateDir}:/data"
-        "${modelsDir}:/models:ro"
-        "${basaltConfig}:/data/basalt_config.json:ro"
-      ];
-
-      ports = [
-        "0.0.0.0:${toString hostPort}:${toString containerPort}"
-      ];
-
-      extraOptions = [
-        "--device=nvidia.com/gpu=all"
-        "--cap-add=IPC_LOCK"
-        "--ulimit=memlock=-1:-1"
-      ];
+        serviceConfig = {
+            User = "basalt";
+            Group = "basalt";
+            # Run inside share/basalt so serve/ and data/ relative paths resolve cleanly
+            WorkingDirectory = "${basaltPkg}/share/basalt";
+            ExecStart = "${basaltPkg}/bin/basalt serve --config ${configFile} --python /var/lib/basalt/.venv/bin/python";
+            Restart = "on-failure";
+            RestartSec = 5;
+            SupplementaryGroups = [ "video" "render" ];
+        };
     };
-  };
-
-  # ------------------------------------------------------------
-  # Container service dependencies
-  # ------------------------------------------------------------
-
-  systemd.services.docker-basalt = {
-    requires = [
-      "docker.service"
-      "basalt-image.service"
-      "basalt-pull-models.service"
-      "nvidia-container-toolkit-cdi-generator.service"
-    ];
-
-    after = [
-      "docker.service"
-      "basalt-image.service"
-      "basalt-pull-models.service"
-      "nvidia-container-toolkit-cdi-generator.service"
-    ];
-
-    unitConfig.ConditionPathExists = readyFile;
-  };
 }

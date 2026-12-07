@@ -6,6 +6,7 @@
             2000 # homepage
             2001 # basalt
             2002 # searxng
+            2003 # open webui
 
             5900 # qemu
             5901 # qemu
