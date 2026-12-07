@@ -10,6 +10,9 @@
             OPENAI_API_BASE_URL = "http://127.0.0.1:2001/v1";
             OPENAI_API_KEY = "dummy";
 
+            ENABLE_SIGNUP = "True";
+            DEFAULT_USER_ROLE = "user";
+
             ENABLE_WEB_SEARCH = "True";
             WEB_SEARCH = "always";
             WEB_SEARCH_CONFIRMATION = "False";
