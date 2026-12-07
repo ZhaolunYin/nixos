@@ -22,6 +22,7 @@
             WEB_SEARCH_TRUST_ENV = "True";
             BYPASS_WEB_SEARCH_EMBEDDING_AND_RETRIEVAL = "False";
             BYPASS_WEB_SEARCH_WEB_LOADER = "False";
+            ENABLE_PYODIDE_FILE_PERSISTENCE = "True";
         };
     };
 }
