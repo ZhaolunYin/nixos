@@ -5,12 +5,12 @@ let
     # 1. Build Basalt C++/CUDA binaries and bundle serve/ + requirements.txt from GitHub
     basaltPkg = pkgs.cudaPackages_13.backendStdenv.mkDerivation {
         pname = "basalt";
-        version = "0.7.0";
+        version = "0.7.1";
 
         src = pkgs.fetchFromGitHub {
             owner = "jesdga95";
             repo = "basalt";
-            rev = "v0.7.0"; # Or a specific commit hash from main
+            rev = "v0.7.1"; # Or a specific commit hash from main
             # On first nixos-rebuild, Nix will print the expected sha256; paste it here:
             hash = "sha256-x0FpWhEJ2It6cGU6jSI0ETrmF8omXIRxlPgj1gBi+bs=";
         };
@@ -71,8 +71,8 @@ let
                 alias = "Qwen4-35B-A3B";
                 model = "/var/lib/basalt/models/Qwen4-35B-A3B-NVFP4.basalt";
                 gpu = "0";
-                max-context = 262144;
-                kv = "int8";
+                max-context = 1048576;
+                kv = "nvfp4";
                 max-running = 4;
             }
             {
