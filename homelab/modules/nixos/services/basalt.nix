@@ -80,7 +80,7 @@ let
                 model = "/var/lib/basalt/models/Qwen3.8-FN-NVFP4-DQ6_K.basalt";
                 gpu = "0";
                 max-context = 131072;
-                kv = "int8";
+                kv = "nvfp4";
                 max-running = 1;
             }
         ];

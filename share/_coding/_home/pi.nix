@@ -37,7 +37,7 @@
                             {
                                 "id": "Qwen4-35B-A3B",
                                 "name": "Qwen4 35B A3B (basalt)",
-                                "contextWindow": 524288
+                                "contextWindow": 262144
                             },
                             {
                                 "id": "qwen3.8-flash-next",
