@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, ... }:
 
 {
     nix.settings = {
@@ -11,8 +11,6 @@
     };
 
     boot.kernelModules = [ "nvidia" "nvidia_uvm" ];
-
-    environment.systemPackages = [ pkgs.cudatoolkit ];
 
     nixpkgs.config.allowUnfree = true;
 
@@ -30,5 +28,9 @@
 
         # Use the latest stable driver packaged with your kernel
         package = config.boot.kernelPackages.nvidiaPackages.stable;
+
+        # Keep the driver initialized while idle so the first request doesn't
+        # pay a cold-start (basalt.service orders after nvidia-persistenced).
+        nvidiaPersistenced = true;
     };
 }
