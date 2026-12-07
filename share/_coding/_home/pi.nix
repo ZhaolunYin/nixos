@@ -29,6 +29,7 @@ let
                     id = "Qwen4-35B-A3B";
                     name = "Qwen4 35B A3B (basalt)";
                     contextWindow = 262144;
+                    input = [ "text" "image" ];
                 }
                 {
                     id = "qwen3.8-flash-next";

@@ -75,6 +75,11 @@ let
                 kv = "int8";
                 vision = "dynamic";
                 max-running = 4;
+
+                cost-in = 0.06;
+                cost-out = 0.36;
+                cost-cache-write = 0.075;
+                cost-cache-hit = 0.003;
             }
             {
                 alias = "qwen3.8-flash-next";
@@ -83,6 +88,11 @@ let
                 max-context = 131072;
                 kv = "nvfp4";
                 max-running = 1;
+
+                cost-in = 0.15;
+                cost-out = 0.47;
+                cost-cache-write = 0.20;
+                cost-cache-hit = 0.016;
             }
         ];
         engine = {
