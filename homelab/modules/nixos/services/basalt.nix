@@ -73,6 +73,7 @@ let
                 gpu = "0";
                 max-context = 262144;
                 kv = "int8";
+                vision = "dynamic";
                 max-running = 4;
             }
             {
@@ -85,12 +86,11 @@ let
             }
         ];
         engine = {
-            "resident-experts" = true;
+            resident-experts = true;
         };
         server = {
             host = "0.0.0.0";
             port = 2001;
-            vision = "dynamic";
             lazy = true;
         };
     };
