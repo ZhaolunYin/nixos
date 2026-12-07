@@ -4,7 +4,6 @@
         port = 2003;
         host = "0.0.0.0";
         environment = {
-            WEBUI_AUTH = "False";
             ENABLE_PERSISTENT_CONFIG = "False";
             RESET_CONFIG_ON_START = "True";
 
