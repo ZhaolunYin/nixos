@@ -4,16 +4,18 @@ let
 
     settings = {
         defaultThinkingLevel = "high";
-        extensions = [
+        packages = [
             # Interface
             "npm:pi-token-speed"
             "npm:pi-tool-display"
             "npm:pi-powerline-footer"
             # Planning and interaction
             "npm:@juicesharp/rpiv-ask-user-question"
+            "npm:@juicesharp/rpiv-todo"
             "npm:@narumitw/pi-plan-mode"
             "npm:@narumitw/pi-btw"
             "npm:@narumitw/pi-progress"
+            "npm:@sting8k/pi-vcc"
             # Multi-agent
             "npm:pi-subagents"
             "npm:pi-interactive-shell"
