@@ -4,17 +4,27 @@ let
 
     settings = {
         defaultThinkingLevel = "high";
-        packages = [
+        extensions = [
+            # Interface
             "npm:pi-token-speed"
             "npm:pi-tool-display"
-
+            "npm:pi-powerline-footer"
+            # Planning and interaction
             "npm:@juicesharp/rpiv-ask-user-question"
             "npm:@narumitw/pi-plan-mode"
             "npm:@narumitw/pi-btw"
             "npm:@narumitw/pi-progress"
-            "npm:@jerryan/pi-subagent-lite"
-
-            "npm:@sting8k/pi-vcc"
+            # Multi-agent
+            "npm:pi-subagents"
+            "npm:pi-interactive-shell"
+            "npm:pi-worktree-extension"
+            # Code intelligence
+            "npm:@harms-haus/pi-lens"
+            "npm:@nicknisi/pi-ast-grep"
+            # Safety and recovery
+            "npm:@zenspc/pi-safety"
+            "npm:pi-rewind"
+            # Research
             "npm:pi-searxng"
         ];
     };
