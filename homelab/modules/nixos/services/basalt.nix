@@ -85,11 +85,11 @@ let
                 max-running = 1;
             }
             {
-                alias = "cyber-frost-35B";
-                model = "/var/lib/basalt/models/Cyber-Frost-35B.basalt";
+                alias = "qwen4-35B-a3b-uncensored";
+                model = "/var/lib/basalt/models/Qwen4-35B-A3B-Uncensored-NVFP4.basalt";
                 gpu = "0";
-                max-context = 1048576;
-                kv = "nvfp4";
+                max-context = 524288;
+                kv = "int8";
                 max-running = 1;
             }
         ];
@@ -168,10 +168,10 @@ in
                     Qwen4-35B-A3B-NVFP4.basalt \
                     --local-dir /var/lib/basalt/models
             fi
-            if [ ! -f /var/lib/basalt/models/Cyber-Frost-35B.basalt ]; then
+            if [ ! -f /var/lib/basalt/models/Qwen4-35B-A3B-Uncensored-NVFP4.basalt ]; then
                 /var/lib/basalt/.venv/bin/hf download \
-                    johnlockejrr/Cyber-Frost-35B-Basalt \
-                    Cyber-Frost-35B.basalt \
+                    Shockem/Qwen4-35B-A3B-Uncensored-NVFP4-Basalt \
+                    Qwen4-35B-A3B-Uncensored-NVFP4.basalt \
                     --local-dir /var/lib/basalt/models
             fi
         '';

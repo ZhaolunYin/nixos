@@ -8,7 +8,6 @@ let
             # Interface
             "npm:pi-token-speed"
             "npm:pi-tool-display"
-            "npm:pi-powerline-footer"
             # Planning and interaction
             "npm:@juicesharp/rpiv-ask-user-question"
             "npm:@juicesharp/rpiv-todo"
@@ -19,12 +18,13 @@ let
             # Multi-agent
             "npm:pi-subagents"
             "npm:pi-interactive-shell"
-            "npm:pi-worktree-extension"
             # Code intelligence
             "npm:@harms-haus/pi-lens"
             "npm:@nicknisi/pi-ast-grep"
             # Research
             "npm:pi-searxng"
+            # Browser
+            "npm:pi-playwright"
         ];
     };
 
@@ -45,6 +45,11 @@ let
                     name = "Qwen3.8 Flash Next (basalt)";
                     contextWindow = 131072;
                 }
+                {
+                    id = "qwen4-35B-a3b-uncensored";
+                    name = "Qwen4 35B A3B Uncensored (basalt)";
+                    contextWindow = 1048576;
+                }
             ];
         };
     };
@@ -53,6 +58,20 @@ let
         searxngUrl = "http://192.168.1.11:2002";
         timeoutMs = 30000;
         maxResults = 10;
+    };
+
+    # Playwright's downloaded browsers are FHS binaries and cannot find their
+    # libraries on NixOS, so drive nixpkgs' patched Chromium instead. The store
+    # path is registered as a reference of the generated file below, and Nix
+    # rewrites that file on every rebuild, so it never goes stale.
+    playwright = {
+        browser = {
+            browserName = "chromium";
+            launchOptions = {
+                executablePath = "${pkgs.chromium}/bin/chromium";
+                chromiumSandbox = false;
+            };
+        };
     };
 in
 {
@@ -65,5 +84,6 @@ in
         ".pi/agent/settings.json".source = jsonFormat.generate "pi-settings.json" settings;
         ".pi/agent/models.json".source = jsonFormat.generate "pi-models.json" models;
         ".pi/searxng.json".source = jsonFormat.generate "pi-searxng.json" searxng;
+        ".playwright/cli.config.json".text = builtins.toJSON playwright;
     };
 }

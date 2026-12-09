@@ -7,15 +7,23 @@
             {
                 AI = [
                     {
-                        Basalt = {
-                            href = "http://192.168.1.11:2001";
-                            description = "Local AI models";
+                        OpenWebUI = {
+                            href = "http://192.168.1.11:2003";
+                            description = "Local Chat interface";
                         };
                     }
                     {
                         SearXNG = {
                             href = "http://192.168.1.11:2002";
                             description = "SearXNG search";
+                        };
+                    }
+                ];
+                Development = [
+                    {
+                        Basalt = {
+                            href = "http://192.168.1.11:2001";
+                            description = "Local AI models";
                         };
                     }
                 ];

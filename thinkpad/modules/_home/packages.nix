@@ -15,6 +15,7 @@
         pssh
         python3
         otpclient
+        sillytavern
         supertuxkart
         tor-browser
         wl-clip-persist
