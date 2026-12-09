@@ -21,9 +21,6 @@ let
             # Code intelligence
             "npm:@harms-haus/pi-lens"
             "npm:@nicknisi/pi-ast-grep"
-            # Safety and recovery
-            "npm:@zenspc/pi-safety"
-            "npm:pi-rewind"
             # Research
             "npm:pi-searxng"
         ];
