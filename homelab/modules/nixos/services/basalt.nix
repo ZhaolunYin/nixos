@@ -142,6 +142,8 @@ in
             Group = "basalt";
             WorkingDirectory = "/var/lib/basalt";
             Environment = "LD_LIBRARY_PATH=${pkgs.stdenv.cc.cc.lib}/lib";
+            # Optional HF_TOKEN for gated/private Hugging Face downloads (- = tolerate missing file)
+            EnvironmentFile = "-/etc/basalt-env";
         };
 
         script = ''

@@ -24,7 +24,7 @@ let
             # Research
             "npm:pi-searxng"
             # Browser
-            "npm:pi-playwright"
+            # "npm:pi-playwright"
         ];
     };
 
@@ -60,10 +60,22 @@ let
         maxResults = 10;
     };
 
+    mcp = {
+        mcpServers.playwright = {
+            command = "npx";
+            args = [
+                "-y" "@playwright/mcp@latest"
+                "--executable-path" "${pkgs.chromium}/bin/chromium"
+                "--isolated"
+                "--no-sandbox"
+            ];
+        };
+    };
     # Playwright's downloaded browsers are FHS binaries and cannot find their
     # libraries on NixOS, so drive nixpkgs' patched Chromium instead. The store
     # path is registered as a reference of the generated file below, and Nix
     # rewrites that file on every rebuild, so it never goes stale.
+    /*
     playwright = {
         browser = {
             browserName = "chromium";
@@ -73,6 +85,7 @@ let
             };
         };
     };
+    */
 in
 {
     home.packages = with pkgs; [
@@ -84,6 +97,7 @@ in
         ".pi/agent/settings.json".source = jsonFormat.generate "pi-settings.json" settings;
         ".pi/agent/models.json".source = jsonFormat.generate "pi-models.json" models;
         ".pi/searxng.json".source = jsonFormat.generate "pi-searxng.json" searxng;
-        ".playwright/cli.config.json".text = builtins.toJSON playwright;
+        ".pi/agent/mcp.json".source = jsonFormat.generate "pi-mcp.json" mcp;
+        # ".playwright/cli.config.json".text = builtins.toJSON playwright;
     };
 }
