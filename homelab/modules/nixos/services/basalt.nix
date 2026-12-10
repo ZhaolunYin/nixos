@@ -86,7 +86,7 @@ let
             }
             {
                 alias = "qwen4-35B-a3b-uncensored";
-                model = "/var/lib/basalt/models/Qwen4-35B-A3B-Uncensored-NVFP4.basalt";
+                model = "/var/lib/basalt/models/Qwen4-35B-A3B-abliterated-NVFP4.basalt";
                 gpu = "0";
                 max-context = 262144;
                 kv = "int8";
@@ -170,10 +170,10 @@ in
                     Qwen4-35B-A3B-NVFP4.basalt \
                     --local-dir /var/lib/basalt/models
             fi
-            if [ ! -f /var/lib/basalt/models/Qwen4-35B-A3B-Uncensored-NVFP4.basalt ]; then
+            if [ ! -f /var/lib/basalt/models/Qwen4-35B-A3B-abliterated-NVFP4.basalt ]; then
                 /var/lib/basalt/.venv/bin/hf download \
-                    Shockem/Qwen4-35B-A3B-Uncensored-NVFP4-Basalt \
-                    Qwen4-35B-A3B-Uncensored-NVFP4.basalt \
+                    SC117/Qwen4-35B-A3B-abliterated-Basalt \
+                    Qwen4-35B-A3B-abliterated-NVFP4.basalt \
                     --local-dir /var/lib/basalt/models
             fi
         '';
