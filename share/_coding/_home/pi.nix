@@ -48,7 +48,7 @@ let
                 {
                     id = "qwen4-35B-a3b-uncensored";
                     name = "Qwen4 35B A3B Uncensored (basalt)";
-                    contextWindow = 1048576;
+                    contextWindow = 262144;
                 }
             ];
         };
