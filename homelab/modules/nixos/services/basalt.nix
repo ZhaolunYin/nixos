@@ -88,9 +88,9 @@ let
                 alias = "qwen4-35B-a3b-uncensored";
                 model = "/var/lib/basalt/models/Qwen4-35B-A3B-Uncensored-NVFP4.basalt";
                 gpu = "0";
-                max-context = 524288;
+                max-context = 262144;
                 kv = "int8";
-                max-running = 1;
+                max-running = 4;
             }
         ];
         engine = {
