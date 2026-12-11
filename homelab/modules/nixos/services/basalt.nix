@@ -12,7 +12,7 @@ let
             repo = "basalt";
             rev = "v0.7.3"; # Or a specific commit hash from main
             # On first nixos-rebuild, Nix will print the expected sha256; paste it here:
-            hash = "sha256-+lSzSqlpun/BgdnV71UemH3FIuXPqOOlPs4TZtVDpps=";
+            hash = "sha256-EIzUCvE1L82L/+sjP4S5af1yfwetSD00Syob8agzgUM=";
         };
 
         nativeBuildInputs = with pkgs; [
