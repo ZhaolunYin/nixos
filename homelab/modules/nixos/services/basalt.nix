@@ -183,7 +183,7 @@ in
     # 4. Run Basalt inference server using the built binary, venv Python, and v2 config
     systemd.services.basalt = {
         description = "Basalt AI Inference Server";
-        after = [ "network.target" "nvidia-persistenced.service" "basalt-setup.service" ];
+        after = [ "network.target" "basalt-setup.service" ];
         requires = [ "basalt-setup.service" ];
         wantedBy = [ "multi-user.target" ];
 
