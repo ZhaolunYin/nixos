@@ -5,7 +5,7 @@ let
     # 1. Build Basalt C++/CUDA binaries and bundle serve/ + requirements.txt from GitHub
     basaltPkg = pkgs.cudaPackages_13.backendStdenv.mkDerivation {
         pname = "basalt";
-        version = "0.7.1";
+        version = "0.7.3";
 
         src = pkgs.fetchFromGitHub {
             owner = "jesdga95";
