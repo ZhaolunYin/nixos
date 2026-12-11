@@ -61,14 +61,6 @@
                 ];
                 enabled = true;
             };
-
-            # Kali Linux MCP server running on the homelab docker host
-            # (homelab/modules/nixos/services/kali.nix).
-            mcp.kali = {
-                type = "remote";
-                url = "http://192.168.1.11:2004/mcp";
-                enabled = true;
-            };
         };
     };
     home.packages = with pkgs; [ nodejs ];
