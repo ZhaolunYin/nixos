@@ -82,7 +82,6 @@ let
                 gpu = "0";
                 max-context = 131072;
                 kv = "nvfp4";
-                vision = "dynamic";
                 max-running = 1;
             }
             {
@@ -91,6 +90,7 @@ let
                 gpu = "0";
                 max-context = 262144;
                 kv = "int8";
+                vision = "dynamic";
                 max-running = 4;
             }
         ];
