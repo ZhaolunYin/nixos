@@ -14,7 +14,11 @@
 #   };
 { pkgs, config, ... }:
 let
-  imageName = "kali-mcp:latest";
+  # Tag the image with a hash of the build context, so editing the
+  # Dockerfile/scripts above changes the tag, which changes the
+  # docker-kali unit and makes nixos-rebuild restart the container
+  # with the new image (no manual `docker rmi` needed).
+  imageName = "kali-mcp:${builtins.substring 11 32 buildCtx.outPath}";
 
   dockerfile = pkgs.writeText "Dockerfile" ''
     FROM kalilinux/kali-rolling
@@ -76,6 +80,21 @@ let
 
         client = module.KaliToolsClient(API_URL)
         mcp = module.setup_mcp_server(client)
+
+        # The SDK's DNS-rebinding protection only allows localhost Host
+        # headers by default, rejecting LAN clients with HTTP 421.
+        # This server is deliberately LAN-facing (port published on the
+        # homelab), so allow any Host/Origin.
+        try:
+            from mcp.server.transport_security import TransportSecuritySettings
+
+            mcp.settings.transport_security = TransportSecuritySettings(
+                allowed_hosts=["*"],
+                allowed_origins=["*"],
+            )
+            mcp.settings.host = HOST
+        except Exception:
+            pass
 
         if hasattr(mcp, "streamable_http_app"):
             import uvicorn
@@ -144,9 +163,9 @@ in
     };
   };
 
-  # Builds the image on boot if it doesn't exist yet. The Dockerfile/scripts
-  # above are inlined, so to pick up changes after editing them:
-  #   docker rmi kali-mcp:latest && sudo systemctl restart kali-image docker-kali
+  # Builds the image on boot/switch. Always runs `docker build`, but
+  # BuildKit layer caching makes unchanged builds finish in seconds;
+  # only changed layers (e.g. apt packages) are rebuilt.
   systemd.services.kali-image = {
     wantedBy = [ "multi-user.target" ];
     before = [ "docker-kali.service" ];
@@ -162,9 +181,7 @@ in
     };
     path = [ config.virtualisation.docker.package ];
     script = ''
-      if ! docker image inspect ${imageName} >/dev/null 2>&1; then
-        exec docker build -t ${imageName} ${buildCtx}
-      fi
+      exec docker build -t ${imageName} ${buildCtx}
     '';
   };
 
