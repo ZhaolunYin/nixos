@@ -161,6 +161,11 @@ in
       # Published on the LAN (see firewall.nix); MCP clients connect to
       # http://192.168.1.11:2004/mcp
       ports = [ "2004:2004" ];
+      # nmap's binary carries file capabilities incl. cap_net_admin
+      # (cap_net_bind_service,cap_net_admin,cap_net_raw=eip); without
+      # NET_ADMIN in the bounding set, execve fails with EPERM
+      # ("exec: /usr/lib/nmap/nmap: Operation not permitted").
+      capabilities.NET_ADMIN = true;
     };
   };
 
