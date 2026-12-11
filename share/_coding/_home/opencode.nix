@@ -4,6 +4,8 @@
         enable = true;
 
         settings = {
+            model = "basalt/Qwen4-35B-A3B";
+
             plugins = [
                 {
                     package = "opencode-plugin-searxng";
@@ -20,7 +22,7 @@
                     apiKey = "dummy";
                 };
                 models = {
-                    Qwen4-35B-A3B = {
+                    "Qwen4-35B-A3B" = {
                         name = "Qwen4 35B A3B";
                         attachment = true;
                         limit = {
@@ -57,6 +59,14 @@
                     "--isolated"
                     "--no-sandbox"
                 ];
+                enabled = true;
+            };
+
+            # Kali Linux MCP server running on the homelab docker host
+            # (homelab/modules/nixos/services/kali.nix).
+            mcp.kali = {
+                type = "remote";
+                url = "http://192.168.1.11:2004/mcp";
                 enabled = true;
             };
         };

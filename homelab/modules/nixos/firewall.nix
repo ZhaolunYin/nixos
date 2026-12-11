@@ -7,6 +7,7 @@
             2001 # basalt
             2002 # searxng
             2003 # open webui
+            2004 # kali mcp
 
             5900 # qemu
             5901 # qemu
