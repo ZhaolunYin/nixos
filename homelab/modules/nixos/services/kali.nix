@@ -119,11 +119,15 @@ let
     exec python3 /usr/local/bin/kali-mcp-bridge-http.py
   '';
 
-  buildCtx = pkgs.linkFarm "kali-mcp-build-context" [
-    { name = "Dockerfile"; path = dockerfile; }
-    { name = "kali-mcp-bridge-http.py"; path = bridge; }
-    { name = "kali-mcp-entrypoint.sh"; path = entrypoint; }
-  ];
+  # NOTE: real files, not symlinks (linkFarm). Docker BuildKit does not
+  # follow symlinks pointing outside the build context, which makes the
+  # Dockerfile silently vanish ("open Dockerfile: no such file or directory").
+  buildCtx = pkgs.runCommand "kali-mcp-build-context" { } ''
+    mkdir -p $out
+    cp ${dockerfile} $out/Dockerfile
+    cp ${bridge} $out/kali-mcp-bridge-http.py
+    cp ${entrypoint} $out/kali-mcp-entrypoint.sh
+  '';
 in
 {
   virtualisation.docker.enable = true;
