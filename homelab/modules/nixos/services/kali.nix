@@ -82,15 +82,16 @@ let
         mcp = module.setup_mcp_server(client)
 
         # The SDK's DNS-rebinding protection only allows localhost Host
-        # headers by default, rejecting LAN clients with HTTP 421.
-        # This server is deliberately LAN-facing (port published on the
-        # homelab), so allow any Host/Origin.
+        # headers by default, rejecting LAN clients with HTTP 421. Note:
+        # allowed_hosts=["*"] does NOT work as a glob in this SDK version
+        # (only exact matches or "host:*" port patterns), so disable the
+        # protection outright. This server is deliberately LAN-facing
+        # (port published on the homelab, container-isolated).
         try:
             from mcp.server.transport_security import TransportSecuritySettings
 
             mcp.settings.transport_security = TransportSecuritySettings(
-                allowed_hosts=["*"],
-                allowed_origins=["*"],
+                enable_dns_rebinding_protection=False,
             )
             mcp.settings.host = HOST
         except Exception:
