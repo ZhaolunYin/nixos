@@ -40,10 +40,15 @@ let
 
   # Machine-wide Cordis patch.
   # Applies to every profile.
+  # NOTE: a patch entry's config REPLACES the whole config of the target
+  # entry, so this patch must carry every llm-pi-ai setting (providers AND
+  # defaults). Per-profile patches cannot add keys on top of this one.
   cordisPatch = [
     {
       id = "llm-pi-ai";
       config = {
+        defaultProvider = "basalt";
+        defaultModel = "Qwen4-35B-A3B";
         providers.basalt = basaltProvider;
       };
     }
@@ -77,12 +82,16 @@ let
   '';
 
   # Profile manifests.
+  # `dsh web` requires the web-app bundle on top of dsh-base; without it the
+  # profile boots but nothing serves the UI (silent hang). These tuples must
+  # match the shipped PROFILE_TEMPLATES in @deepseek-ai/dsh-official-bundles.
   webPackage = {
     name = "homelab-dsh-web";
     version = "1.0.0";
     private = true;
     dsh.profile.bundles = [
       "@deepseek-ai/dsh-base"
+      "@deepseek-ai/dsh-web-app"
     ];
   };
 
@@ -97,27 +106,6 @@ let
       "@dsh-tui/dsh-tui" = "latest";
     };
   };
-
-  # Profile-specific patches.
-  webPatch = [
-    {
-      id = "llm-pi-ai";
-      config = {
-        defaultProvider = "basalt";
-        defaultModel = "Qwen4-35B-A3B";
-      };
-    }
-  ];
-
-  tuiPatch = [
-    {
-      id = "llm-pi-ai";
-      config = {
-        defaultProvider = "basalt";
-        defaultModel = "Qwen4-35B-A3B";
-      };
-    }
-  ];
 
 in
 {
@@ -138,14 +126,8 @@ in
     ".dsh/profiles/web/package.json".text =
       builtins.toJSON webPackage;
 
-    ".dsh/profiles/web/cordis.patch.yml".source =
-      ymlFormat.generate "dsh-web-patch.yml" webPatch;
-
     # TUI profile.
     ".dsh/profiles/tui/package.json".text =
       builtins.toJSON tuiPackage;
-
-    ".dsh/profiles/tui/cordis.patch.yml".source =
-      ymlFormat.generate "dsh-tui-patch.yml" tuiPatch;
   };
 }
