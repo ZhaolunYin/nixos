@@ -1,4 +1,3 @@
-
 { pkgs, ... }:
 
 let
@@ -38,18 +37,20 @@ let
     ];
   };
 
-  # Machine-wide Cordis patch.
-  # Applies to every profile.
-  # NOTE: a patch entry's config REPLACES the whole config of the target
-  # entry, so this patch must carry every llm-pi-ai setting (providers AND
-  # defaults). Per-profile patches cannot add keys on top of this one.
+  # Machine-wide Cordis patch. Applies to every profile.
+  # A patch entry's config REPLACES the whole config of the target entry.
   cordisPatch = [
     {
       id = "llm-pi-ai";
+      config.providers.basalt = basaltProvider;
+    }
+
+    # The default model lives in its own entry, not under llm-pi-ai.
+    {
+      id = "agent-default-model";
       config = {
-        defaultProvider = "basalt";
-        defaultModel = "Qwen4-35B-A3B";
-        providers.basalt = basaltProvider;
+        provider = "basalt";
+        model = "Qwen4-35B-A3B";
       };
     }
 
@@ -81,10 +82,7 @@ let
     BASALT_API_KEY=dummy
   '';
 
-  # Profile manifests.
-  # `dsh web` requires the web-app bundle on top of dsh-base; without it the
-  # profile boots but nothing serves the UI (silent hang). These tuples must
-  # match the shipped PROFILE_TEMPLATES in @deepseek-ai/dsh-official-bundles.
+  # `dsh web` requires the web-app bundle on top of dsh-base.
   webPackage = {
     name = "homelab-dsh-web";
     version = "1.0.0";
@@ -95,22 +93,40 @@ let
     ];
   };
 
-  tuiPackage = {
-    name = "homelab-dsh-tui";
-    version = "1.0.0";
-    private = true;
-    dsh.profile.bundles = [
-      "@deepseek-ai/dsh-base"
-    ];
-    dependencies = {
-      "@dsh-tui/dsh-tui" = "latest";
-    };
+  # TUI profile plugins: list them here with exact versions. `dsh-tui`
+  # installs, updates and removes them to match on its next start.
+  # The first entry is the terminal UI itself (dsh has no built-in one).
+  tuiPlugins = {
+    "@deepseek-harness-tui/dsh-tui" = "0.20.2";
+  };
+
+  # dsh and pnpm manage profiles/tui themselves, so Nix must not write there.
+  dshTui = pkgs.writeShellApplication {
+    name = "dsh-tui";
+    runtimeInputs = [ pkgs.deepseek-harness pkgs.jq ];
+    text = ''
+      manifest="''${DSH_HOME:-$HOME/.dsh}/profiles/tui/package.json"
+      want=${pkgs.lib.escapeShellArg (builtins.toJSON tuiPlugins)}
+      have=$(jq -cS '.dependencies // {}' "$manifest" 2>/dev/null || echo '{}')
+
+      if [ "$have" != "$want" ]; then
+        mapfile -t extra < <(jq -rn --argjson h "$have" --argjson w "$want" '($h | keys) - ($w | keys) | .[]')
+        if [ "''${#extra[@]}" -gt 0 ]; then
+          dsh plugin --profile tui remove "''${extra[@]}"
+        fi
+        dsh plugin --profile tui add ${pkgs.lib.escapeShellArgs
+          (pkgs.lib.mapAttrsToList (name: version: "${name}@${version}") tuiPlugins)}
+      fi
+
+      exec dsh --profile tui "$@"
+    '';
   };
 
 in
 {
   home.packages = with pkgs; [
     deepseek-harness
+    dshTui
     nodejs
     chromium
   ];
@@ -120,14 +136,13 @@ in
     ".dsh/cordis.patch.yml".source =
       ymlFormat.generate "dsh-cordis-patch.yml" cordisPatch;
 
+    ".dsh/profiles/profiles/tui/cordis.patch.yml".source =
+      ymlFormat.generate "dsh-cordis-patch.yml" cordisPatch;
+
     ".dsh/.env".source = dshEnv;
 
     # Web profile.
     ".dsh/profiles/web/package.json".text =
       builtins.toJSON webPackage;
-
-    # TUI profile.
-    ".dsh/profiles/tui/package.json".text =
-      builtins.toJSON tuiPackage;
   };
 }
