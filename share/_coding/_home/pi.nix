@@ -23,8 +23,6 @@ let
             "npm:@nicknisi/pi-ast-grep"
             # Research
             "npm:pi-searxng"
-            # Browser
-            # "npm:pi-playwright"
         ];
     };
 
@@ -36,19 +34,26 @@ let
             models = [
                 {
                     id = "Qwen4-35B-A3B";
-                    name = "Qwen4 35B A3B (basalt)";
+                    name = "Qwen4 35B A3B";
+                    contextWindow = 262144;
+                    input = [ "text" "image" ];
+                }
+                {
+                    id = "qwen4-35B-A3B-MXFP8";
+                    name = "Qwen4 35B A3B MXFP8";
                     contextWindow = 262144;
                     input = [ "text" "image" ];
                 }
                 {
                     id = "qwen3.8-flash-next";
-                    name = "Qwen3.8 Flash Next (basalt)";
+                    name = "Qwen3.8 Flash Next";
                     contextWindow = 131072;
                 }
                 {
                     id = "qwen4-35B-a3b-uncensored";
-                    name = "Qwen4 35B A3B Uncensored (basalt)";
+                    name = "Qwen4 35B A3B Uncensored";
                     contextWindow = 262144;
+                    input = [ "text" "image" ];
                 }
             ];
         };
@@ -71,21 +76,6 @@ let
             ];
         };
     };
-    # Playwright's downloaded browsers are FHS binaries and cannot find their
-    # libraries on NixOS, so drive nixpkgs' patched Chromium instead. The store
-    # path is registered as a reference of the generated file below, and Nix
-    # rewrites that file on every rebuild, so it never goes stale.
-    /*
-    playwright = {
-        browser = {
-            browserName = "chromium";
-            launchOptions = {
-                executablePath = "${pkgs.chromium}/bin/chromium";
-                chromiumSandbox = false;
-            };
-        };
-    };
-    */
 in
 {
     home.packages = with pkgs; [
@@ -98,6 +88,5 @@ in
         ".pi/agent/models.json".source = jsonFormat.generate "pi-models.json" models;
         ".pi/searxng.json".source = jsonFormat.generate "pi-searxng.json" searxng;
         ".pi/agent/mcp.json".source = jsonFormat.generate "pi-mcp.json" mcp;
-        # ".playwright/cli.config.json".text = builtins.toJSON playwright;
     };
 }

@@ -69,6 +69,15 @@ let
         models = [
             {
                 alias = "Qwen4-35B-A3B";
+                model = "/var/lib/basalt/models/Qwen4-35B-A3B-NVFP4.basalt";
+                gpu = "0";
+                max-context = 262144;
+                kv = "int8";
+                vision = "dynamic";
+                max-running = 4;
+            }
+            {
+                alias = "qwen4-35B-A3B-MXFP8";
                 model = "/var/lib/basalt/models/Qwen4-35B-A3B-MXFP8.basalt";
                 gpu = "0";
                 max-context = 262144;
@@ -175,12 +184,6 @@ in
                 /var/lib/basalt/.venv/bin/hf download \
                     jesdga/Qwen4-35B-A3B-Basalt \
                     Qwen4-35B-A3B-MXFP8.basalt \
-                    --local-dir /var/lib/basalt/models
-            fi
-            if [ ! -f /var/lib/basalt/models/Qwen4-35B-A3B-abliterated-NVFP4.basalt ]; then
-                /var/lib/basalt/.venv/bin/hf download \
-                    SC117/Qwen4-35B-A3B-abliterated-Basalt \
-                    Qwen4-35B-A3B-abliterated-NVFP4.basalt \
                     --local-dir /var/lib/basalt/models
             fi
             if [ ! -f /var/lib/basalt/models/Qwen4-35B-A3B-abliterated-MXFP8.basalt ]; then
