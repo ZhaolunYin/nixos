@@ -69,15 +69,6 @@ let
         models = [
             {
                 alias = "Qwen4-35B-A3B";
-                model = "/var/lib/basalt/models/Qwen4-35B-A3B-NVFP4.basalt";
-                gpu = "0";
-                max-context = 262144;
-                kv = "int8";
-                vision = "dynamic";
-                max-running = 4;
-            }
-            {
-                alias = "Qwen4-35B-A3B-MXFP8";
                 model = "/var/lib/basalt/models/Qwen4-35B-A3B-MXFP8.basalt";
                 gpu = "0";
                 max-context = 262144;
@@ -95,15 +86,6 @@ let
             }
             {
                 alias = "qwen4-35B-a3b-uncensored";
-                model = "/var/lib/basalt/models/Qwen4-35B-A3B-abliterated-NVFP4.basalt";
-                gpu = "0";
-                max-context = 262144;
-                kv = "int8";
-                vision = "dynamic";
-                max-running = 4;
-            }
-            {
-                alias = "qwen4-35B-a3b-uncensored-mxfp8";
                 model = "/var/lib/basalt/models/Qwen4-35B-A3B-abliterated-MXFP8.basalt";
                 gpu = "0";
                 max-context = 262144;
