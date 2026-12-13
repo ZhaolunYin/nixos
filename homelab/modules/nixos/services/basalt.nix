@@ -105,14 +105,13 @@ let
         ];
         engine = {
             resident-experts = true;
+            idle-unload = 300;
+            idle-sleep = 600;
         };
         server = {
             host = "0.0.0.0";
             port = 2001;
-
             lazy = true;
-            idle-unload = 300;
-            idle-sleep = 600;
 
             cost-in = 0.06;
             cost-out = 0.36;
