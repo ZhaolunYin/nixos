@@ -45,6 +45,14 @@
         # further interaction. Verified: "[kwingrab] Found output: DP-4".
         settings.capture = "kwin";
 
+        # Web UI CSRF check prefix-matches the browser's Origin/Referer
+        # against csrf_allowed_origins; the built-in defaults only cover
+        # localhost/127.0.0.1/[::1], so opening the UI by LAN IP or mDNS
+        # name gets every form POST rejected ("CSRF Protection Error").
+        # Comma-separated list; each entry must start with https://.
+        settings.csrf_allowed_origins =
+          "https://192.168.1.11:47990,https://homelab.local:47990,https://homelab:47990";
+
         # No CAP_SYS_ADMIN wrapper: with file capabilities the kernel sets
         # AT_SECURE and the dynamic loader ignores LD_LIBRARY_PATH, which
         # breaks NVENC's dlopen of libcuda.so.1 (see below). KWin capture
