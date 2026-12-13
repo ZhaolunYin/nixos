@@ -1,11 +1,11 @@
 # Sunshine game-streaming host for Moonlight clients (e.g. the thinkpad).
 #
 # The homelab is headless (no display cable attached), so we synthesize a
-# virtual 1920x1080@60 display on the RTX 5070's first DisplayPort connector:
+# virtual 2880x1800@60 display on the RTX 5070's first DisplayPort connector:
 #   - hardware.display.edid.modelines builds a synthetic EDID with
-#     edid-generator, exposed to the kernel as edid/homelab60.bin
+#     edid-generator, exposed to the kernel as edid/homelab1800.bin
 #   - the kernel params below force the connector on and hand it that EDID
-#     (drm.edid_firmware=DP-4:edid/homelab60.bin video=DP-4:e)
+#     (drm.edid_firmware=DP-4:edid/homelab1800.bin video=DP-4:e)
 # The Plasma session (auto-login user lab) then renders to this output, and
 # Sunshine -- a systemd *user* service started with graphical-session.target --
 # captures it and encodes with NVENC.
@@ -16,14 +16,16 @@
 # If the virtual output ever misbehaves, the hardware fallback is a ~$5 HDMI
 # dummy plug in any port.
 {
-    # Virtual 1080p60 display on the NVIDIA card (headless workaround).
+    # Virtual 2880x1800@60 display on the NVIDIA card (headless workaround).
     hardware.display = {
-        # Synthetic EDID generated from this modeline -> edid/homelab60.bin.
-        # Name must be <= 12 characters.
-        edid.modelines."homelab60" = "148.50 1920 2008 2052 2200 1080 1084 1089 1125 +hsync -vsync";
+        # Synthetic EDID generated from this modeline -> edid/homelab1800.bin.
+        # Name must be <= 12 characters. Timing is the standard reduced-
+        # blanking 2880x1800@60 (337.75 MHz, 16:10) used by edid-generator's
+        # own Retina-MacBook-Pro sample.
+        edid.modelines."homelab1800" = "337.75 2880 2928 2960 3040 1800 1803 1809 1852 +hsync -vsync";
 
         outputs."DP-4" = {
-            edid = "homelab60.bin";
+            edid = "homelab1800.bin";
             mode = "e"; # force the connector on even with nothing attached
         };
     };
