@@ -16,12 +16,14 @@
 
     services.displayManager.autoLogin = {
         enable = true;
-        user = "yxk";
+        user = "lab";
     };
 
     users.users.lab = {
         isNormalUser = true;
-        extraGroups = [ "wheel" "networkmanager" "libvirtd" ];
+        # video/render: DRM card + render node access for the autologin
+        # Plasma/KWin session that Sunshine captures (matches yxk).
+        extraGroups = [ "wheel" "networkmanager" "libvirtd" "video" "render" ];
         hashedPassword = "$y$j9T$Cur1cOb.2uQWpyl4zQrYZ/$28ebqpkeYmFAI4eHXDIkmt/gNnvIzTyYIJUbdCqIYq6";
         packages = with pkgs; [
             gcc

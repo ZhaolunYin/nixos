@@ -6,7 +6,7 @@
 #     edid-generator, exposed to the kernel as edid/homelab60.bin
 #   - the kernel params below force the connector on and hand it that EDID
 #     (drm.edid_firmware=DP-4:edid/homelab60.bin video=DP-4:e)
-# The Plasma session (auto-login user yxk) then renders to this output, and
+# The Plasma session (auto-login user lab) then renders to this output, and
 # Sunshine -- a systemd *user* service started with graphical-session.target --
 # captures it and encodes with NVENC.
 #
