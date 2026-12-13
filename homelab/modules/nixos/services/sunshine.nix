@@ -8,8 +8,7 @@
 #     (drm.edid_firmware=DP-4:edid/homelab60.bin video=DP-4:e)
 # The Plasma session (auto-login user yxk) then renders to this output, and
 # Sunshine -- a systemd *user* service started with graphical-session.target --
-# captures it (KMS capture via CAP_SYS_ADMIN wrapper; falls back to KWin
-# screencast on Plasma) and encodes with NVENC.
+# captures it and encodes with NVENC.
 #
 # Connector names come from `ls /sys/class/drm/`:
 #   card1 = Intel iGPU (DP-1..DP-3, HDMI-A-1..HDMI-A-4)
@@ -33,10 +32,35 @@
         enable = true;
         # Moonlight ports: TCP 47984/47989/47990/48010, UDP 47998-48002/48010.
         openFirewall = true;
-        # CAP_SYS_ADMIN required for DRM/KMS screen capture.
-        capSysAdmin = true;
-        # settings/applications left empty on purpose: username, password and
-        # resolution are configured from the web UI at https://homelab:47990
-        # (self-signed cert; accept it) when pairing from Moonlight.
+
+        # Capture backend: "kwin".
+        # KMS capture cannot work headless: KWin never modesets the virtual
+        # DP-4 connector (its CRTCs stay inactive), so no DRM plane carries a
+        # framebuffer and Sunshine's KMS backend finds no capture sources.
+        # The xdg-desktop-portal backend hangs waiting for a screen-cast
+        # consent nobody can grant in an autologin session (lizardbyte#6080).
+        # The "kwin" backend talks to KWin directly over
+        # zkde_screencast_unstable_v1 + PipeWire, bypassing the portal; it
+        # auto-creates a one-time permission desktop file and then needs no
+        # further interaction. Verified: "[kwingrab] Found output: DP-4".
+        settings.capture = "kwin";
+
+        # No CAP_SYS_ADMIN wrapper: with file capabilities the kernel sets
+        # AT_SECURE and the dynamic loader ignores LD_LIBRARY_PATH, which
+        # breaks NVENC's dlopen of libcuda.so.1 (see below). KWin capture
+        # does not need it. (KMS's privilege helper logs one harmless
+        # "Failed to gain CAP_SYS_ADMIN" per session without it.)
+        capSysAdmin = false;
     };
+
+    # NVENC: FFmpeg dlopens libcuda.so.1, which lives in /run/opengl-driver/lib
+    # (from hardware.graphics / the NVIDIA driver) and is not on the default
+    # loader search path. With capSysAdmin = false above, this environment
+    # variable is honored and h264/hevc/av1_nvenc initialize.
+    systemd.user.services.sunshine.environment.LD_LIBRARY_PATH = "/run/opengl-driver/lib";
+
+    # Note: setting `settings.capture` makes the module pass a read-only
+    # store config file to sunshine, so advanced settings are no longer
+    # editable from the web UI -- that is intended. Username, password and
+    # PIN pairing live in separate state files and keep working.
 }
