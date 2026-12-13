@@ -1,8 +1,8 @@
 { pkgs, ... }:
 let
-  torSocksPort = 9050;
-  torHttpPort = 9080; # Tor's HTTP CONNECT proxy, the best-supported path for Go's proxy handling
-  proxyUrl = "http://127.0.0.1:${toString torHttpPort}";
+    torSocksPort = 9050;
+    torHttpPort = 9080; # Tor's HTTP CONNECT proxy, the best-supported path for Go's proxy handling
+    proxyUrl = "http://127.0.0.1:${toString torHttpPort}";
 in
 {
     networking.hostName = "nixos-vm";

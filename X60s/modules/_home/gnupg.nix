@@ -2,7 +2,7 @@
 {
     home.packages = with pkgs; [
         pinentry-curses
-	gnupg
+    gnupg
     ];
 
     home.file.".gnupg/gpg-agent.conf".text = ''
