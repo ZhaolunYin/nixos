@@ -102,6 +102,13 @@ let
                 vision = "dynamic";
                 max-running = 2;
             }
+            {
+                alias = "deepseek-v4.1-flash-1214";
+                model = "/var/lib/basalt/models/DeepSeek-V4.1-Flash-1214-UD-IQ1_M.basalt";
+                gpu = "0";
+                max-context = 131072;
+                max-running = 1;
+            }
         ];
         engine = {
             resident-experts = true;
@@ -192,6 +199,12 @@ in
                 /var/lib/basalt/.venv/bin/hf download \
                     SC117/Qwen4-35B-A3B-abliterated-Basalt \
                     Qwen4-35B-A3B-abliterated-MXFP8.basalt \
+                    --local-dir /var/lib/basalt/models
+            fi
+            if [ ! -f /var/lib/basalt/models/DeepSeek-V4.1-Flash-1214-UD-IQ1_M.basalt ]; then
+                /var/lib/basalt/.venv/bin/hf download \
+                    jesdga/DeepSeek-V4.1-Flash-1214-Basalt \
+                    DeepSeek-V4.1-Flash-1214-UD-IQ1_M.basalt \
                     --local-dir /var/lib/basalt/models
             fi
         '';
