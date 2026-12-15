@@ -111,6 +111,7 @@ let
                 max-context = 131072;
                 kv = "fp8";
                 max-running = 1;
+                spec = 0;
             }
         ];
         engine = {
