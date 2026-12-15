@@ -44,8 +44,8 @@ let
             mkdir -p $out/bin $out/share/basalt
             cp -r ../bin/* $out/bin/
 
-            cp -r ../serve ../data ../requirements.txt $out/
-            cp -r ../serve ../data ../requirements.txt $out/share/basalt/
+            cp -r ../serve ../data ../pyproject.toml ../uv.lock $out/
+            cp -r ../serve ../data ../pyproject.toml ../uv.lock $out/share/basalt/
 
             [ -d ../scripts ] && cp -r ../scripts $out/ && cp -r ../scripts $out/share/basalt/
             [ -d ../tools ] && cp -r ../tools $out/ && cp -r ../tools $out/share/basalt/
@@ -154,7 +154,7 @@ in
         before = [ "basalt.service" ];
         wantedBy = [ "multi-user.target" ];
 
-        path = with pkgs; [ python312 gcc stdenv.cc.cc.lib ];
+        path = with pkgs; [ python312 uv gcc stdenv.cc.cc.lib ];
 
         serviceConfig = {
             Type = "oneshot";
@@ -162,21 +162,22 @@ in
             User = "basalt";
             Group = "basalt";
             WorkingDirectory = "/var/lib/basalt";
-            Environment = "LD_LIBRARY_PATH=${pkgs.stdenv.cc.cc.lib}/lib";
-            # Optional HF_TOKEN for gated/private Hugging Face downloads (- = tolerate missing file)
+            Environment = [
+                "LD_LIBRARY_PATH=${pkgs.stdenv.cc.cc.lib}/lib"
+                "UV_PROJECT_ENVIRONMENT=/var/lib/basalt/.venv"
+                "UV_CACHE_DIR=/var/lib/basalt/.cache/uv"
+                "UV_PYTHON=${pkgs.python312}/bin/python"
+                "UV_PYTHON_DOWNLOADS=never"
+            ];
+            # hf token
             EnvironmentFile = "-/etc/basalt-env";
         };
 
         script = ''
-            mkdir -p /var/lib/basalt/models
+            mkdir -p /var/lib/basalt/models /var/lib/basalt/.cache
 
-            # Create venv and install requirements.txt + huggingface_hub if missing or updated
-            if [ ! -d /var/lib/basalt/.venv ]; then
-                python3 -m venv /var/lib/basalt/.venv
-            fi
-
-            /var/lib/basalt/.venv/bin/pip install --upgrade pip
-            /var/lib/basalt/.venv/bin/pip install -r ${basaltPkg}/share/basalt/requirements.txt huggingface_hub
+            uv sync --locked --inexact --project ${basaltPkg}/share/basalt
+            uv pip install --python /var/lib/basalt/.venv/bin/python huggingface_hub
 
             # Download the .basalt model files if not already present
             if [ ! -f /var/lib/basalt/models/Qwen3.8-FN-NVFP4-DQ6_K.basalt ]; then
