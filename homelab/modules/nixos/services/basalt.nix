@@ -109,6 +109,7 @@ let
                 model = "/var/lib/basalt/models/DeepSeek-V4.1-Flash-1214-UD-IQ1_M.basalt";
                 gpu = "0";
                 max-context = 131072;
+                kv = "int8";
                 max-running = 1;
             }
         ];
