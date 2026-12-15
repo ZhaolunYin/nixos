@@ -20,6 +20,7 @@ let
             ninja
             python312
             makeWrapper
+            uv
             cudaPackages_13.cuda_nvcc
         ];
 
