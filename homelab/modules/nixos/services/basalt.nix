@@ -5,12 +5,12 @@ let
     # 1. Build Basalt C++/CUDA binaries and bundle serve/ + requirements.txt from GitHub
     basaltPkg = pkgs.cudaPackages_13.backendStdenv.mkDerivation {
         pname = "basalt";
-        version = "0.7.3";
+        version = "0.8.0";
 
         src = pkgs.fetchFromGitHub {
             owner = "jesdga95";
             repo = "basalt";
-            rev = "v0.7.3"; # Or a specific commit hash from main
+            rev = "v0.8.0"; # Or a specific commit hash from main
             # On first nixos-rebuild, Nix will print the expected sha256; paste it here:
             hash = "sha256-EIzUCvE1L82L/+sjP4S5af1yfwetSD00Syob8agzgUM=";
         };
