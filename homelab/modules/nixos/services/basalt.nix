@@ -33,6 +33,7 @@ let
         cmakeFlags = [
             "-DCMAKE_BUILD_TYPE=Release"
             "-DBASALT_MODELS=all"
+            "-DBASALT_PYTHON_ENV=OFF"
         ];
 
         # CMake outputs bin/basalt, bin/basalt-bench, bin/basalt-probe, bin/basalt-vision
