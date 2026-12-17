@@ -17,7 +17,7 @@
             output_name = "DP-4";
             csrf_allowed_origins = "https://192.168.1.11:47990,https://homelab.local:47990,https://homelab:47990";
         };
-        capSysAdmin = false;
+        capSysAdmin = true;
     };
     systemd.user.services.sunshine.environment.LD_LIBRARY_PATH = "/run/opengl-driver/lib";
 }
