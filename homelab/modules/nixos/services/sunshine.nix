@@ -1,3 +1,4 @@
+{ pkgs, ... }:
 {
     # Virtual 2880x1800@60 display on the NVIDIA card (headless workaround).
     hardware.display = {
@@ -11,6 +12,7 @@
 
     services.sunshine = {
         enable = true;
+        package = pkgs.sunshine.override { cudaSupport = true; };
         openFirewall = true;
         settings = {
             capture = "kwin";
