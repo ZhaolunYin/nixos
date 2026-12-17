@@ -22,4 +22,5 @@
         capSysAdmin = false;
     };
     systemd.user.services.sunshine.environment.LD_LIBRARY_PATH = "/run/opengl-driver/lib";
+    systemd.user.services.sunshine.environment.WAYLAND_DISPLAY = "wayland-1";
 }
