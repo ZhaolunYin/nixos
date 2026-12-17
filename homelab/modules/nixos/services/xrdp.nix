@@ -1,3 +1,4 @@
+{ pkgs, ... }:
 {
     services = {
         xserver = {
@@ -7,7 +8,7 @@
 
         xrdp = {
             enable = true;
-            defaultWindowManager = "startplasma-x11";
+            defaultWindowManager = "${pkgs.kdePackages.plasma-workspace}/bin/startplasma-x11";
             openFirewall = true;
         };
     };
