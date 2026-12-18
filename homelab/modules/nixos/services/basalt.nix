@@ -5,12 +5,12 @@ let
     # 1. Build Basalt C++/CUDA binaries and bundle serve/ + requirements.txt from GitHub
     basaltPkg = pkgs.cudaPackages_13.backendStdenv.mkDerivation {
         pname = "basalt";
-        version = "0.8.0";
+        version = "0.9.0";
 
         src = pkgs.fetchFromGitHub {
             owner = "jesdga95";
             repo = "basalt";
-            rev = "v0.8.0"; # Or a specific commit hash from main
+            rev = "v0.9.0"; # Or a specific commit hash from main
             # On first nixos-rebuild, Nix will print the expected sha256; paste it here:
             hash = "sha256-3gClVGppM6rMLjKafJuoxM9eh6tGiPnTrbMK2LQ/ulU=";
         };
@@ -79,8 +79,8 @@ let
                 max-running = 4;
             }
             {
-                alias = "qwen4-35B-A3B-MXFP8";
-                model = "/var/lib/basalt/models/Qwen4-35B-A3B-MXFP8.basalt";
+                alias = "mistral-5-nano";
+                model = "/var/lib/basalt/models/Mistral-5-Nano-Preview-MXFP4.basalt";
                 gpu = "0";
                 max-context = 262144;
                 kv = "int8";
@@ -194,10 +194,10 @@ in
                     Qwen4-35B-A3B-NVFP4.basalt \
                     --local-dir /var/lib/basalt/models
             fi
-            if [ ! -f /var/lib/basalt/models/Qwen4-35B-A3B-MXFP8.basalt ]; then
+            if [ ! -f /var/lib/basalt/models/Mistral-5-Nano-Preview-MXFP4.basalt ]; then
                 /var/lib/basalt/.venv/bin/hf download \
-                    jesdga/Qwen4-35B-A3B-Basalt \
-                    Qwen4-35B-A3B-MXFP8.basalt \
+                    jesdga/Mistral-5-Nano-Basalt \
+                    Mistral-5-Nano-Preview-MXFP4.basalt \
                     --local-dir /var/lib/basalt/models
             fi
             if [ ! -f /var/lib/basalt/models/Qwen4-35B-A3B-abliterated-MXFP8.basalt ]; then
