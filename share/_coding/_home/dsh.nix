@@ -18,10 +18,9 @@ let
                 input = [ "text" "image" ];
             }
             {
-                id = "qwen4-35B-A3B-MXFP8";
-                name = "Qwen4 35B A3B MXFP8";
+                id = "mistral-5-nano";
+                name = "Mistral 5 Nano";
                 contextWindow = 262144;
-                input = [ "text" "image" ];
             }
             {
                 id = "qwen3.8-flash-next";
