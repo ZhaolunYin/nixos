@@ -84,8 +84,7 @@ let
                 gpu = "0";
                 max-context = 262144;
                 kv = "int8";
-                max-running = 1;
-                spec = 0;
+                max-running = 2;
             }
             {
                 alias = "qwen3.8-flash-next";
