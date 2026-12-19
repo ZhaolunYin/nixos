@@ -25,11 +25,6 @@
         # Plasma/KWin session that Sunshine captures (matches yxk).
         extraGroups = [ "wheel" "networkmanager" "libvirtd" "video" "render" "procview" "uinput" "input" ];
         hashedPassword = "$y$j9T$Cur1cOb.2uQWpyl4zQrYZ/$28ebqpkeYmFAI4eHXDIkmt/gNnvIzTyYIJUbdCqIYq6";
-        packages = with pkgs; [
-            gcc
-            pass
-            python3
-        ];
     };
     users.users.yxk = {
         isNormalUser = true;

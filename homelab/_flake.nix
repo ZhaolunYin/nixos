@@ -19,6 +19,7 @@
                         imports = [
                             inputs.catppuccin.homeModules.catppuccin
                             inputs.nixvim.homeModules.nixvim
+                            (inputs.import-tree ./modules/_home)
                             (inputs.import-tree ../share/_home)
                             (inputs.import-tree ../share/_coding/_home)
                             (inputs.import-tree ../share/_gui/_home)
