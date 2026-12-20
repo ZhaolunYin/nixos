@@ -87,14 +87,6 @@ let
                 max-running = 2;
             }
             {
-                alias = "muse-glimmer-1.5";
-                model = "/var/lib/basalt/models/Muse-Glimmer-1.5-30B-UD-IQ2_XXS.basalt";
-                gpu = "0";
-                max-context = 262144;
-                kv = "int8";
-                max-running = 2;
-            }
-            {
                 alias = "qwen3.8-flash-next";
                 model = "/var/lib/basalt/models/Qwen3.8-FN-NVFP4-DQ6_K.basalt";
                 gpu = "0";
@@ -205,12 +197,6 @@ in
                 /var/lib/basalt/.venv/bin/hf download \
                     jesdga/Mistral-5-Nano-Basalt \
                     Mistral-5-Nano-Preview-MXFP4.basalt \
-                    --local-dir /var/lib/basalt/models
-            fi
-            if [ ! -f /var/lib/basalt/models/Muse-Glimmer-1.5-30B-UD-IQ2_XXS.basalt ]; then
-                /var/lib/basalt/.venv/bin/hf download \
-                    ZhaolunYin/Muse-Glimmer-1.5-30B-Basalt \
-                    Muse-Glimmer-1.5-30B-UD-IQ2_XXS.basalt \
                     --local-dir /var/lib/basalt/models
             fi
             if [ ! -f /var/lib/basalt/models/Qwen4-35B-A3B-abliterated-MXFP8.basalt ]; then

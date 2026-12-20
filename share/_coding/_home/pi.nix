@@ -54,6 +54,11 @@ let
                     contextWindow = 262144;
                     input = [ "text" "image" ];
                 }
+                {
+                    id = "deepseek-v4.1-flash-1214";
+                    name = "DeepSeek V4.1 Flash 1214";
+                    contextWindow = 131072;
+                }
             ];
         };
     };

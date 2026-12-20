@@ -2,6 +2,16 @@
 
 let
     ymlFormat = pkgs.formats.yaml { };
+    jsonFormat = pkgs.formats.json { };
+
+    # Mark the dsh-tui first-run onboarding wizard as already completed so a
+    # fresh machine boots straight into the chat page instead of the
+    # "Welcome to dsh-TUI" guide. `version` must be >= the installed dsh-tui's
+    # ONBOARDING_VERSION (1 for 0.20.x); bump it if a future dsh-tui adds a step.
+    tuiOnboardingPrefs = {
+        completed = true;
+        version = 1;
+    };
 
     # Shared Basalt provider configuration.
     basaltProvider = {
@@ -32,6 +42,11 @@ let
                 name = "Qwen4 35B A3B Uncensored";
                 contextWindow = 262144;
                 input = [ "text" "image" ];
+            }
+            {
+                id = "deepseek-v4.1-flash-1214";
+                name = "DeepSeek V4.1 Flash 1214";
+                contextWindow = 131072;
             }
         ];
     };
@@ -139,6 +154,11 @@ in
             ymlFormat.generate "dsh-cordis-patch.yml" cordisPatch;
 
         ".dsh/.env".source = dshEnv;
+
+        # dsh-tui runtime state (per-machine UI prefs under ~/.dsh-tui).
+        # Pre-mark onboarding complete so the first-run guide never fires.
+        ".dsh-tui/onboarding.json".source =
+            jsonFormat.generate "dsh-tui-onboarding.json" tuiOnboardingPrefs;
 
         # Web profile.
         ".dsh/profiles/web/package.json".text =
