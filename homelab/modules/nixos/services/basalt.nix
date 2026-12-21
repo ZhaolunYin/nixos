@@ -87,7 +87,7 @@ let
                 max-context = 131072;
                 kv = "int8";
                 vram-reserve-mib = 300;
-                max-running = 2;
+                max-running = 1;
             }
             {
                 alias = "qwen3.8-flash-next";
