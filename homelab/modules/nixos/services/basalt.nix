@@ -84,7 +84,7 @@ let
                 alias = "muse-glimmer-1.5-30b";
                 model = "/var/lib/basalt/models/Muse-Glimmer-1.5-30B-STQ-2.50bpw-Attn3.00.basalt";
                 gpu = "0";
-                max-context = 65536;
+                max-context = 32768;
                 kv = "nvfp4";
                 spec = 0;
                 vram-reserve-mib = 300;
