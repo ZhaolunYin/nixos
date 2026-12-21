@@ -33,8 +33,8 @@ let
                 contextWindow = 262144;
             }
             {
-                id = "muse-glimmer-1.5-30b-stq";
-                name = "Muse Glimmer 1.5 30B STQ";
+                id = "muse-glimmer-1.5-30b";
+                name = "Muse Glimmer 1.5 30B";
                 contextWindow = 65536;
                 input = [ "text" "image" ];
             }

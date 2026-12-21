@@ -87,7 +87,7 @@ let
                 max-running = 2;
             }
             {
-                alias = "muse-glimmer-1.5-30b-stq";
+                alias = "muse-glimmer-1.5-30b";
                 model = "/var/lib/basalt/models/Muse-Glimmer-1.5-30B-STQ-2.50bpw-Attn3.00.basalt";
                 gpu = "0";
                 # >= 65536 as asked. On the 12 GB card, weights (9.0 GiB) + DFlash 2
