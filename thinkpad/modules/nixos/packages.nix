@@ -4,7 +4,13 @@
     nixpkgs.config.allowUnfree = true;
 
     programs.firefox.enable = true;
-    programs.nix-ld.enable = true;
+    programs.nix-ld = {
+        enable = true;
+        libraries = with pkgs; [
+            stdenv.cc.cc.lib
+            zlib
+        ];
+    };
     programs.steam.enable = true;
     programs.virt-manager.enable = true;
     programs.zsh.enable = true;  

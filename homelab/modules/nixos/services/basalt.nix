@@ -86,7 +86,6 @@ let
                 gpu = "0";
                 max-context = 65536;
                 kv = "int8";
-                vision = "dynamic";
                 vram-reserve-mib = 300;
                 max-running = 2;
             }
