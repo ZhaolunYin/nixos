@@ -87,6 +87,27 @@ let
                 max-running = 2;
             }
             {
+                alias = "muse-glimmer-1.5-30b-stq";
+                model = "/var/lib/basalt/models/Muse-Glimmer-1.5-30B-STQ-2.50bpw-Attn3.00.basalt";
+                gpu = "0";
+                # >= 65536 as asked. On the 12 GB card, weights (9.0 GiB) + DFlash 2
+                # drafter (1.74 GiB) + int8 KV leave room for 64K context; 128K+ with
+                # the drafter is the 16 GB tier per the pack's guide.
+                max-context = 65536;
+                # int8 keeps STQ fidelity (the guide recommends it over nvfp4)
+                kv = "int8";
+                # museglimmer supports only `dynamic` vision: the ViT-G/14 tower stays
+                # in pinned host RAM and streams two layers at a time (0 GiB idle
+                # VRAM) -- the CPU-side vision behaviour this model allows.
+                vision = "dynamic";
+                # Meta's DFlash 2 drafter bundled in the STQ pack
+                drafter = "dflash2";
+                spec = 16;
+                # default 1 GiB; lowered so weights + drafter + 64K KV fit the 12 GB card
+                vram-reserve-mib = 300;
+                max-running = 2;
+            }
+            {
                 alias = "qwen3.8-flash-next";
                 model = "/var/lib/basalt/models/Qwen3.8-FN-NVFP4-DQ6_K.basalt";
                 gpu = "0";
@@ -197,6 +218,12 @@ in
                 /var/lib/basalt/.venv/bin/hf download \
                     jesdga/Mistral-5-Nano-Basalt \
                     Mistral-5-Nano-Preview-MXFP4.basalt \
+                    --local-dir /var/lib/basalt/models
+            fi
+            if [ ! -f /var/lib/basalt/models/Muse-Glimmer-1.5-30B-STQ-2.50bpw-Attn3.00.basalt ]; then
+                /var/lib/basalt/.venv/bin/hf download \
+                    florian862-art/Muse-Glimmer-1.5-30B-STQ-Basalt \
+                    Muse-Glimmer-1.5-30B-STQ-2.50bpw-Attn3.00.basalt \
                     --local-dir /var/lib/basalt/models
             fi
             if [ ! -f /var/lib/basalt/models/Qwen4-35B-A3B-abliterated-MXFP8.basalt ]; then
