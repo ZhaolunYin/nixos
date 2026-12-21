@@ -1,19 +1,13 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, basalt, ... }:
 let
     jsonFormat = pkgs.formats.json { };
 
-    # 1. Build Basalt C++/CUDA binaries and bundle serve/ + requirements.txt from GitHub
+    # 1. Build Basalt C++/CUDA binaries and bundle serve/ + requirements.txt from the flake input
     basaltPkg = pkgs.cudaPackages_13.backendStdenv.mkDerivation {
         pname = "basalt";
         version = "0.10.0";
 
-        src = pkgs.fetchFromGitHub {
-            owner = "jesdga95";
-            repo = "basalt";
-            rev = "v0.10.0"; # Or a specific commit hash from main
-            # On first nixos-rebuild, Nix will print the expected sha256; paste it here:
-            hash = "sha256-53agA1fJClUF39AYfy4jUxFDfxe9W0bx58UAOTqqVv8=";
-        };
+        src = basalt;
 
         nativeBuildInputs = with pkgs; [
             cmake

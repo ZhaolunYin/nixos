@@ -2,6 +2,10 @@
     description = "My Nixos config";
 
     inputs = {
+        basalt = {
+            url = "github:jesdga95/basalt";
+            flake = false;
+        };
         catppuccin.url = "github:catppuccin/nix";
         disko.url = "github:nix-community/disko";
         flake-parts.url = "github:hercules-ci/flake-parts";

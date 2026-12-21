@@ -4,6 +4,7 @@
         system = "x86_64-linux";
         specialArgs = {
             inherit (inputs) llama-cpp openclaw;
+            basalt = inputs.basalt;
         };
         modules = [
             (inputs.import-tree ./.)
