@@ -82,11 +82,10 @@ let
             }
             {
                 alias = "muse-glimmer-1.5-30b";
-                model = "/var/lib/basalt/models/Muse-Glimmer-1.5-30B-STQ-2.50bpw-Attn3.00.basalt";
+                model = "/var/lib/basalt/models/Muse-Glimmer-1.5-30B-STQ-2.00bpw-Attn2.50.basalt";
                 gpu = "0";
-                max-context = 24576;
-                kv = "nvfp4";
-                spec = 0;
+                max-context = 131072;
+                kv = "int8";
                 vram-reserve-mib = 300;
                 max-running = 2;
             }
@@ -203,10 +202,10 @@ in
                     Mistral-5-Nano-Preview-MXFP4.basalt \
                     --local-dir /var/lib/basalt/models
             fi
-            if [ ! -f /var/lib/basalt/models/Muse-Glimmer-1.5-30B-STQ-2.50bpw-Attn3.00.basalt ]; then
+            if [ ! -f /var/lib/basalt/models/Muse-Glimmer-1.5-30B-STQ-2.00bpw-Attn2.50.basalt ]; then
                 /var/lib/basalt/.venv/bin/hf download \
                     florian862-art/Muse-Glimmer-1.5-30B-STQ-Basalt \
-                    Muse-Glimmer-1.5-30B-STQ-2.50bpw-Attn3.00.basalt \
+                    Muse-Glimmer-1.5-30B-STQ-2.00bpw-Attn2.50.basalt \
                     --local-dir /var/lib/basalt/models
             fi
             if [ ! -f /var/lib/basalt/models/Qwen4-35B-A3B-abliterated-MXFP8.basalt ]; then
