@@ -33,6 +33,12 @@ let
                 contextWindow = 262144;
             }
             {
+                id = "muse-glimmer-1.5-30b-stq";
+                name = "Muse Glimmer 1.5 30B STQ";
+                contextWindow = 65536;
+                input = [ "text" "image" ];
+            }
+            {
                 id = "qwen3.8-flash-next";
                 name = "Qwen3.8 Flash Next";
                 contextWindow = 131072;
