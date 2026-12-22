@@ -115,6 +115,7 @@ let
                 kv = "fp8";
                 max-running = 1;
                 spec = 0;
+                vram-reserve-mib = 128;
             }
         ];
         engine = {
