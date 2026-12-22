@@ -85,7 +85,7 @@ let
                 model = "/var/lib/basalt/models/Muse-Glimmer-1.5-30B-STQ-2.00bpw-Attn2.50.basalt";
                 gpu = "0";
                 max-context = 131072;
-                spec = 16;
+                spec = 0;
                 kv = "int8";
                 max-running = 1;
                 vram-reserve-mib = 300;
