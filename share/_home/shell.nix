@@ -3,6 +3,7 @@
     home.packages = with pkgs; [
         bat
         duf
+        dust
         eza
         fd
         ripgrep
@@ -58,9 +59,6 @@
                 tree = "eza --icons --group-directories-first -T";
                 cat = "bat -p --no-paging --theme=Catppuccin\\ Mocha";
                 less = "bat --paging=always";
-                df = "duf";
-                top = "btop";
-                icat = "kitten icat";
                 cd = "z";
                 ".." = "cd ..";
                 "..." = "cd ../..";
@@ -68,7 +66,6 @@
                 q = "exit";
                 rm = ''printf "%s\n" "This command is disabled. Use trash-put or \\rm instead."'';
                 sudo = "sudo ";
-                nano = "nvim";
             };
             sessionVariables = {
                 # Shell

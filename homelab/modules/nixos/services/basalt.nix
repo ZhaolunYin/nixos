@@ -76,7 +76,7 @@ let
                 alias = "mistral-5-nano";
                 model = "/var/lib/basalt/models/Mistral-5-Nano-Preview-MXFP4.basalt";
                 gpu = "0";
-                max-context = 262144;
+                max-context = 1048576;
                 kv = "int8";
                 max-running = 2;
             }
@@ -111,7 +111,7 @@ let
                 alias = "deepseek-v4.1-flash-1214";
                 model = "/var/lib/basalt/models/Deepseek-v4.1-1214-GSQ-RCO-IQ1_M.basalt";
                 gpu = "0";
-                max-context = 131072;
+                max-context = 1048576;
                 kv = "fp8";
                 max-running = 1;
                 spec = 0;
