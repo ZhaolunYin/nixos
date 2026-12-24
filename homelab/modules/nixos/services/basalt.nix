@@ -76,9 +76,9 @@ let
                 alias = "mistral-5-nano";
                 model = "/var/lib/basalt/models/Mistral-5-Nano-Preview-MXFP4.basalt";
                 gpu = "0";
-                max-context = 1048576;
+                max-context = 524288;
                 kv = "int8";
-                max-running = 1;
+                max-running = 2;
             }
             {
                 alias = "muse-glimmer-1.5-30b";
