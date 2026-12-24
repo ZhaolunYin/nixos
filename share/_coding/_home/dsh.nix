@@ -14,6 +14,10 @@ let
     };
 
     # Shared Basalt provider configuration.
+    # `input` defaults to [ "text" ]; only list "image" for models whose Basalt
+    # entry sets vision = "dynamic" in
+    # homelab/modules/nixos/services/basalt.nix (see /v1/models for the served
+    # input_modalities). Each contextWindow mirrors that model's max-context.
     basaltProvider = {
         displayName = "Basalt";
         api = "openai-completions";
@@ -30,13 +34,12 @@ let
             {
                 id = "mistral-5-nano";
                 name = "Mistral 5 Nano";
-                contextWindow = 262144;
+                contextWindow = 1048576;
             }
             {
                 id = "muse-glimmer-1.5-30b";
                 name = "Muse Glimmer 1.5 30B";
-                contextWindow = 65536;
-                input = [ "text" "image" ];
+                contextWindow = 131072;
             }
             {
                 id = "qwen3.8-flash-next";
@@ -52,7 +55,7 @@ let
             {
                 id = "deepseek-v4.1-flash-1214";
                 name = "DeepSeek V4.1 Flash 1214";
-                contextWindow = 131072;
+                contextWindow = 1048576;
             }
         ];
     };

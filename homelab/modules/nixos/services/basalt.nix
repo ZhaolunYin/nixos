@@ -244,6 +244,7 @@ in
             ExecStart = "${basaltPkg}/bin/basalt serve --config ${configFile} --python /var/lib/basalt/.venv/bin/python";
             Restart = "on-failure";
             RestartSec = 5;
+            AllowedCPUs = 0-15;
             SupplementaryGroups = [ "video" "render" ];
         };
     };
