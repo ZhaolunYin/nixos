@@ -78,7 +78,7 @@ let
                 gpu = "0";
                 max-context = 1048576;
                 kv = "int8";
-                max-running = 2;
+                max-running = 1;
             }
             {
                 alias = "muse-glimmer-1.5-30b";
@@ -88,7 +88,7 @@ let
                 spec = 0;
                 kv = "int8";
                 max-running = 1;
-                vram-reserve-mib = 300;
+                vram-reserve-mib = 128;
             }
             {
                 alias = "qwen3.8-flash-next";
@@ -122,16 +122,13 @@ let
             resident-experts = true;
             idle-unload = 300;
             idle-sleep = 600;
+
+            ram-reserve-mib = 8129;
         };
         server = {
             host = "0.0.0.0";
             port = 2001;
             lazy = true;
-
-            cost-in = 0.06;
-            cost-out = 0.36;
-            cost-cache-write = 0.075;
-            cost-cache-hit = 0.003;
         };
     };
     configFile = jsonFormat.generate "basalt_config.json" basaltConfig;
