@@ -3,11 +3,11 @@
     "basalt": {
       "flake": false,
       "locked": {
-        "lastModified": 1797841918,
-        "narHash": "sha256-8C5s5Z+q0M1xZ3UHXZcIxQABOiSTbDV7B361/Q3PBhI=",
+        "lastModified": 1798121905,
+        "narHash": "sha256-bhGg/d1OWvx3gdqOCPAtgw36rMwR3clsz/zjPcZ3fHI=",
         "owner": "jesdga95",
         "repo": "basalt",
-        "rev": "962e8b4b9f88b698845d040ab6ec458fc5f8ff16",
+        "rev": "c5a1ae41b2c9c46c511ca2482ce91de2efc9ae7f",
         "type": "github"
       },
       "original": {
