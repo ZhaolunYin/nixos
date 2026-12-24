@@ -122,8 +122,6 @@ let
             resident-experts = true;
             idle-unload = 300;
             idle-sleep = 600;
-
-            ram-reserve-mib = 8129;
         };
         server = {
             host = "0.0.0.0";
