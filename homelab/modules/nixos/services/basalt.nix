@@ -109,7 +109,7 @@ let
             }
             {
                 alias = "deepseek-v4.1-flash-1214";
-                model = "/var/lib/basalt/models/Deepseek-v4.1-1214-GSQ-RCO-IQ1_M.basalt";
+                model = "/var/lib/basalt/models/DeepSeek-V4.1-Flash-1214-UD-IQ1_M.basalt";
                 gpu = "0";
                 max-context = 1048576;
                 kv = "fp8";
