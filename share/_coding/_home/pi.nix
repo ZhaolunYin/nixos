@@ -10,7 +10,6 @@ let
             "npm:pi-tool-display"
             # Planning and interaction
             "npm:@juicesharp/rpiv-ask-user-question"
-            "npm:@juicesharp/rpiv-todo"
             "npm:@narumitw/pi-plan-mode"
             "npm:@narumitw/pi-btw"
             "npm:@narumitw/pi-progress"
