@@ -108,6 +108,15 @@ let
                 max-running = 2;
             }
             {
+                alias = "hy4.1-flash";
+                model = "/var/lib/basalt/models/Hy4.1-Flash-STQ-4.000bpw-exp.basalt";
+                gpu = "0";
+                max-context = 262144;
+                kv = "int8";
+                vision = "dynamic";
+                max-running = 2;
+            }
+            {
                 alias = "deepseek-v4.1-flash-1214";
                 model = "/var/lib/basalt/models/Deepseek-v4.1-1214-GSQ-RCO-IQ1_M.basalt";
                 gpu = "0";
@@ -180,43 +189,26 @@ in
             uv sync --locked --inexact --project ${basaltPkg}/share/basalt
             uv pip install --python /var/lib/basalt/.venv/bin/python huggingface_hub
 
-            # Download the .basalt model files if not already present
-            if [ ! -f /var/lib/basalt/models/Qwen3.8-FN-NVFP4-DQ6_K.basalt ]; then
-                /var/lib/basalt/.venv/bin/hf download \
-                    jesdga/Qwen3.8-Flash-Next-Basalt \
-                    Qwen3.8-FN-NVFP4-DQ6_K.basalt \
-                    --local-dir /var/lib/basalt/models
-            fi
-            if [ ! -f /var/lib/basalt/models/Qwen4-35B-A3B-NVFP4.basalt ]; then
-                /var/lib/basalt/.venv/bin/hf download \
-                    jesdga/Qwen4-35B-A3B-Basalt \
-                    Qwen4-35B-A3B-NVFP4.basalt \
-                    --local-dir /var/lib/basalt/models
-            fi
-            if [ ! -f /var/lib/basalt/models/Mistral-5-Nano-Preview-MXFP4.basalt ]; then
-                /var/lib/basalt/.venv/bin/hf download \
-                    jesdga/Mistral-5-Nano-Basalt \
-                    Mistral-5-Nano-Preview-MXFP4.basalt \
-                    --local-dir /var/lib/basalt/models
-            fi
-            if [ ! -f /var/lib/basalt/models/Muse-Glimmer-1.5-30B-STQ-2.00bpw-Attn2.50.basalt ]; then
-                /var/lib/basalt/.venv/bin/hf download \
-                    florian862-art/Muse-Glimmer-1.5-30B-STQ-Basalt \
-                    Muse-Glimmer-1.5-30B-STQ-2.00bpw-Attn2.50.basalt \
-                    --local-dir /var/lib/basalt/models
-            fi
-            if [ ! -f /var/lib/basalt/models/Qwen4-35B-A3B-abliterated-MXFP8.basalt ]; then
-                /var/lib/basalt/.venv/bin/hf download \
-                    SC117/Qwen4-35B-A3B-abliterated-Basalt \
-                    Qwen4-35B-A3B-abliterated-MXFP8.basalt \
-                    --local-dir /var/lib/basalt/models
-            fi
-            if [ ! -f /var/lib/basalt/models/Deepseek-v4.1-1214-GSQ-RCO-IQ1_M.basalt ]; then
-                /var/lib/basalt/.venv/bin/hf download \
-                    ZhaolunYin/Deepseek-v4.1-1214-GSQ-RCO-IQ1_M.basalt \
-                    Deepseek-v4.1-1214-GSQ-RCO-IQ1_M.basalt \
-                    --local-dir /var/lib/basalt/models
-            fi
+            # Download the .basalt model files if not already present (repo:file pairs)
+            models=(
+                "jesdga/Qwen3.8-Flash-Next-Basalt:Qwen3.8-FN-NVFP4-DQ6_K.basalt"
+                "jesdga/Qwen4-35B-A3B-Basalt:Qwen4-35B-A3B-NVFP4.basalt"
+                "jesdga/Mistral-5-Nano-Basalt:Mistral-5-Nano-Preview-MXFP4.basalt"
+                "florian862-art/Muse-Glimmer-1.5-30B-STQ-Basalt:Muse-Glimmer-1.5-30B-STQ-2.00bpw-Attn2.50.basalt"
+                "SC117/Qwen4-35B-A3B-abliterated-Basalt:Qwen4-35B-A3B-abliterated-MXFP8.basalt"
+                "florian862-art/Hy4.1-flash-STQ-Basalt:Hy4.1-Flash-STQ-4.000bpw-exp.basalt"
+                "ZhaolunYin/Deepseek-v4.1-1214-GSQ-RCO-IQ1_M.basalt:Deepseek-v4.1-1214-GSQ-RCO-IQ1_M.basalt"
+            )
+
+            for entry in "$${models[@]}"; do
+                repo="$${entry%%:*}"
+                file="$${entry#*:}"
+                if [ ! -f "/var/lib/basalt/models/$${file}" ]; then
+                    /var/lib/basalt/.venv/bin/hf download \
+                        "$${repo}" "$${file}" \
+                        --local-dir /var/lib/basalt/models
+                fi
+            done
         '';
     };
 
