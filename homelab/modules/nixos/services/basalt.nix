@@ -111,7 +111,7 @@ let
                 alias = "hy4.1-flash";
                 model = "/var/lib/basalt/models/Hy4.1-Flash-STQ-4.000bpw-exp.basalt";
                 gpu = "0";
-                max-context = 131072;
+                max-context = 524288;
                 kv = "int8";
                 max-running = 1;
             }
