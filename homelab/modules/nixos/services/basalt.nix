@@ -111,9 +111,9 @@ let
                 alias = "hy4.1-flash";
                 model = "/var/lib/basalt/models/Hy4.1-Flash-STQ-4.000bpw-exp.basalt";
                 gpu = "0";
-                max-context = 262144;
-                kv = "int8";
-                max-running = 2;
+                max-context = 524288;
+                kv = "nvfp4";
+                max-running = 1;
             }
             {
                 alias = "deepseek-v4.1-flash-1214";
