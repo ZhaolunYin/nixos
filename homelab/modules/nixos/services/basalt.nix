@@ -200,12 +200,12 @@ in
                 "ZhaolunYin/Deepseek-v4.1-1214-GSQ-RCO-IQ1_M.basalt:Deepseek-v4.1-1214-GSQ-RCO-IQ1_M.basalt"
             )
 
-            for entry in "$${models[@]}"; do
-                repo="$${entry%%:*}"
-                file="$${entry#*:}"
-                if [ ! -f "/var/lib/basalt/models/$${file}" ]; then
+            for entry in "''${models[@]}"; do
+                repo="''${entry%%:*}"
+                file="''${entry#*:}"
+                if [ ! -f "/var/lib/basalt/models/''${file}" ]; then
                     /var/lib/basalt/.venv/bin/hf download \
-                        "$${repo}" "$${file}" \
+                        "''${repo}" "''${file}" \
                         --local-dir /var/lib/basalt/models
                 fi
             done
