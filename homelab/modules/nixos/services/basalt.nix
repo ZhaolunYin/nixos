@@ -113,8 +113,6 @@ let
                 gpu = "0";
                 max-context = 262144;
                 kv = "int8";
-                vision = "dynamic";
-                spec = 0;
                 max-running = 2;
             }
             {
