@@ -205,7 +205,7 @@ in
                 file="''${entry#*:}"
                 if [ ! -f "/var/lib/basalt/models/''${file}" ]; then
                     /var/lib/basalt/.venv/bin/hf download \
-                        "''${repo}" "''${file}" \
+                        $repo $file \
                         --local-dir /var/lib/basalt/models
                 fi
             done
