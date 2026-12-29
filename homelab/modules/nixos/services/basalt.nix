@@ -112,7 +112,8 @@ let
                 model = "/var/lib/basalt/models/Hy4.1-Flash-STQ-4.000bpw-exp.basalt";
                 gpu = "0";
                 max-context = 524288;
-                kv = "nvfp4";
+                kv = "int8";
+                spec = 0;
                 max-running = 1;
             }
             {
